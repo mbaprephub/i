@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBA Prep Hub</title>
+<style>
+  /* ===================== SHELL ===================== */
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:#eef1f8; color:#1f2a44; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; min-height:100vh;}
+  .hidden{display:none !important;}
+
+  /* splash */
+  #splash{position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 40%,#e7ecff,#f4f6fb 70%); transition:opacity .5s ease;}
+  #splash.fade{opacity:0;}
+  #splash .splash-inner{font-size:2.1rem; font-weight:800; letter-spacing:.5px; color:#4f46e5; animation:pop .6s ease;}
+  @keyframes pop{from{opacity:0; transform:scale(.9);} to{opacity:1; transform:none;}}
+
+  /* login gate */
+  #loginGate{position:fixed; inset:0; background:radial-gradient(circle at 30% 20%,#e7ecff,#f4f6fb 70%); display:flex; align-items:center; justify-content:center; padding:20px; z-index:100;}
+  .login-card{background:#ffffff; border:1px solid #e2e8f5; border-radius:18px; padding:32px 28px; max-width:390px; width:100%; box-shadow:0 18px 45px rgba(31,42,68,.12);}
+  .login-card h1{font-size:1.5rem; margin-bottom:16px; text-align:center; color:#1f2a44;}
+  .login-card label{display:block; font-size:.72rem; text-transform:uppercase; letter-spacing:.5px; color:#5b6b8c; margin:14px 0 6px;}
+  .login-card input{width:100%; background:#f4f6fb; border:1px solid #e2e8f5; color:#1f2a44; border-radius:10px; padding:12px 14px; font-size:1rem;}
+  .login-card input:focus{outline:none; border-color:#4f46e5;}
+  .login-card .err{color:#e11d48; font-size:.82rem; min-height:18px; margin-top:8px;}
+  .login-card .enter{width:100%; margin-top:12px; background:linear-gradient(135deg,#4f46e5,#0ea5e9); color:#fff; border:none; padding:13px; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer;}
+  .login-card .enter:hover{filter:brightness(1.05);}
+  .login-card .privacy{color:#5b6b8c; font-size:.78rem; margin-top:16px; line-height:1.5; background:#f4f6fb; border:1px solid #e6ebf5; border-radius:10px; padding:11px 13px;}
+  .login-card .privacy b{color:#059669;}
+
+  /* top shell bar */
+  #shellBar{position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:space-between; padding:12px 18px; background:#ffffff; border-bottom:1px solid #e2e8f5; box-shadow:0 1px 6px rgba(31,42,68,.05);}
+  #shellBar .brand{font-weight:800; font-size:1.05rem; white-space:nowrap; color:#4f46e5;}
+  .shell-nav{display:flex; gap:8px; flex-wrap:wrap;}
+  .shell-nav button{background:transparent; border:1px solid #e2e8f5; color:#5b6b8c; padding:8px 16px; border-radius:999px; cursor:pointer; font-size:.9rem; font-weight:600;}
+  .shell-nav button:hover{color:#1f2a44; border-color:#4f46e5;}
+  .shell-nav button.active{background:#4f46e5; border-color:#4f46e5; color:#fff;}
+  .user-chip{display:flex; align-items:center; gap:10px; font-size:.85rem; color:#5b6b8c;}
+  .user-chip b{color:#1f2a44;}
+  .user-chip button{background:#f4f6fb; border:1px solid #e2e8f5; color:#5b6b8c; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:.8rem;}
+  .user-chip button:hover{border-color:#4f46e5; color:#1f2a44;}
+
+  /* ===================== NEWS APP (Market Lens) ===================== */
+  .news-app{
+    --bg:#eef1f8; --panel:#ffffff; --panel2:#f4f6fb; --line:#e2e8f5;
+    --text:#1f2a44; --muted:#5b6b8c; --accent:#4f46e5; --accent2:#0ea5e9;
+    --gold:#c2410c; --pink:#e11d48; --radius:14px;
+    color:var(--text); line-height:1.55;
+  }
+  .news-app a{color:var(--accent); text-decoration:none;}
+  .news-app a:hover{text-decoration:underline;}
+  .news-app header{background:linear-gradient(135deg,#e7ecff 0%,#f4f6fb 70%); border-bottom:1px solid var(--line); padding:28px 20px 20px; text-align:center;}
+  .news-app header h1{font-size:1.9rem; letter-spacing:.5px;}
+  .news-app header h1 span{color:var(--accent);}
+  .news-app header p.tag{color:var(--muted); margin-top:6px; font-size:.95rem;}
+  .news-app .datebar{margin-top:10px; font-size:.85rem; color:var(--gold);}
+  .news-app nav{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; padding:14px 10px; background:var(--panel); border-bottom:1px solid var(--line);}
+  .news-app nav button{background:transparent; border:1px solid var(--line); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:.92rem; font-weight:600; transition:.15s;}
+  .news-app nav button:hover{border-color:var(--accent); color:var(--text);}
+  .news-app nav button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .news-app main{max-width:960px; margin:0 auto; padding:22px 16px 60px;}
+  .news-app section{display:none;}
+  .news-app section.visible{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .news-app .toolbar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+  .news-app .toolbar h2{font-size:1.25rem;}
+  .news-app .toolbar .controls{display:flex; gap:8px;}
+  .news-app .toolbar select,.news-app .toolbar button{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:.85rem; cursor:pointer;}
+  .news-app .status{color:var(--muted); font-size:.9rem; padding:30px 0; text-align:center;}
+  .news-app .status.error{color:var(--pink);}
+  .news-app .feednote{background:rgba(255,200,87,.1); border:1px solid rgba(255,200,87,.3); color:var(--gold); font-size:.82rem; padding:10px 14px; border-radius:10px; margin-bottom:14px;}
+  .news-app .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px;}
+  .news-app .card .meta{font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:6px;}
+  .news-app .card h3{font-size:1.05rem; line-height:1.4; margin-bottom:10px;}
+  .news-app .card h3 a{color:var(--text);}
+  .news-app .card h3 a:hover{color:var(--accent);}
+  .news-app .aaa{border-top:1px dashed var(--line); margin-top:12px; padding-top:12px; display:none;}
+  .news-app .aaa.open{display:block;}
+  .news-app .aaa .row{margin-bottom:10px;}
+  .news-app .aaa .label{font-size:.72rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; display:inline-block; padding:2px 9px; border-radius:5px; margin-bottom:5px;}
+  .news-app .label.anchor{background:rgba(79,140,255,.15); color:var(--accent);}
+  .news-app .label.anatomy{background:rgba(56,217,169,.14); color:var(--accent2);}
+  .news-app .label.align{background:rgba(255,200,87,.14); color:var(--gold);}
+  .news-app .aaa p{font-size:.92rem; color:#3a475f;}
+  .news-app .aaa p b{color:var(--text);}
+  .news-app .concept-chip{display:inline-block; background:var(--panel2); border:1px solid var(--line); color:var(--accent2); font-size:.78rem; font-weight:600; padding:3px 11px; border-radius:999px; margin-right:8px;}
+  .news-app .toggle-btn{background:transparent; border:1px solid var(--line); color:var(--accent); border-radius:8px; padding:6px 13px; font-size:.82rem; cursor:pointer; margin-top:4px;}
+  .news-app .toggle-btn:hover{border-color:var(--accent);}
+  .news-app .vault-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px;}
+  .news-app .vcard{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
+  .news-app .vcard h3{font-size:1rem; color:var(--accent); margin-bottom:4px;}
+  .news-app .vcard .vtag{font-size:.75rem; color:var(--gold); margin-bottom:8px; font-style:italic;}
+  .news-app .vcard p{font-size:.87rem; color:#3a475f; margin-bottom:8px;}
+  .news-app .vcard .ex{font-size:.83rem; color:var(--muted); border-left:3px solid var(--accent2); padding-left:10px;}
+  .news-app .vcard .ex b{color:var(--accent2);}
+  .news-app .term-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px; display:flex; gap:16px; align-items:flex-start;}
+  .news-app .term-num{min-width:38px; height:38px; border-radius:50%; background:rgba(79,140,255,.15); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700;}
+  .news-app .term-card h3{font-size:1rem; margin-bottom:4px;}
+  .news-app .term-card .def{font-size:.9rem; color:#3a475f; margin-bottom:6px;}
+  .news-app .term-card .use{font-size:.85rem; color:var(--muted); font-style:italic;}
+  .news-app .term-card .use b{color:var(--gold); font-style:normal;}
+  .news-app footer{border-top:1px solid var(--line); padding:24px 16px; text-align:center; color:var(--muted); font-size:.82rem;}
+  .news-app footer a{color:var(--muted); text-decoration:underline;}
+
+  /* ===================== APTITUDE APP ===================== */
+  .apt-app{
+    --bg:#eef1f8; --card:#ffffff; --card2:#f4f6fb; --accent:#4f46e5; --accent2:#0ea5e9;
+    --green:#059669; --red:#dc2626; --amber:#c2410c; --text:#1f2a44; --muted:#5b6b8c;
+    color:var(--text); padding:24px;
+  }
+  .apt-app .wrap{max-width:880px; margin:0 auto;}
+  .apt-app h1{font-size:1.5rem; margin-bottom:4px;}
+  .apt-app h2{margin-bottom:6px;}
+  .apt-app h3{margin-bottom:8px;}
+  .apt-app .sub{color:var(--muted); font-size:.9rem; margin-bottom:20px;}
+  .apt-app .card{background:var(--card); border:1px solid #e8ecf5; border-radius:14px; padding:24px; margin-bottom:16px; box-shadow:0 4px 14px rgba(31,42,68,.06);}
+  .apt-app .btn{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; transition:transform .1s;}
+  .apt-app .btn:hover{transform:translateY(-2px);}
+  .apt-app .btn.ghost{background:var(--card2); color:var(--text); font-weight:600;}
+  .apt-app .btn.stop{background:rgba(248,113,113,.15); color:var(--red); font-weight:700;}
+  .apt-app .btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+  .apt-app .menu{display:flex; flex-direction:column; gap:12px; max-width:380px; margin:20px auto 0;}
+  .apt-app .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;}
+  .apt-app .timer{font-variant-numeric:tabular-nums; background:var(--card2); padding:8px 14px; border-radius:8px; font-weight:700;}
+  .apt-app .tag{display:inline-block; font-size:.72rem; letter-spacing:.5px; text-transform:uppercase; padding:4px 10px; border-radius:20px; font-weight:700; margin-bottom:12px;}
+  .apt-app .tag.quant{background:rgba(56,189,248,.15); color:var(--accent);}
+  .apt-app .tag.logic{background:rgba(129,140,248,.15); color:var(--accent2);}
+  .apt-app .tag.verbal{background:rgba(52,211,153,.15); color:var(--green);}
+  .apt-app .tag.gk{background:rgba(251,191,36,.15); color:var(--amber);}
+  .apt-app .tag.market{background:rgba(244,114,182,.15); color:#f472b6;}
+  .apt-app .qtext{font-size:1.08rem; line-height:1.55; margin-bottom:18px; white-space:pre-line;}
+  .apt-app .opt{display:block; width:100%; text-align:left; background:var(--card2); border:2px solid transparent; color:var(--text); padding:13px 16px; border-radius:10px; margin-bottom:10px; cursor:pointer; font-size:.98rem; transition:all .12s;}
+  .apt-app .opt:hover{border-color:var(--accent);}
+  .apt-app .opt.sel{border-color:var(--accent); background:rgba(56,189,248,.12);}
+  .apt-app .opt b{margin-right:8px; color:var(--accent);}
+  .apt-app .nav{display:flex; justify-content:space-between; margin-top:18px; gap:10px;}
+  .apt-app .dots{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+  .apt-app .dot{width:30px; height:30px; border-radius:8px; background:var(--card2); color:var(--muted); font-size:.78rem; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid transparent;}
+  .apt-app .dot.answered{background:rgba(52,211,153,.2); color:var(--green);}
+  .apt-app .dot.current{border-color:var(--accent); color:var(--text);}
+  .apt-app table{width:100%; border-collapse:collapse; font-size:.9rem; margin:14px 0;}
+  .apt-app th,.apt-app td{padding:9px 10px; text-align:left; border-bottom:1px solid #e2e8f5;}
+  .apt-app th{color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.5px;}
+  .apt-app .ok{color:var(--green); font-weight:700;} .apt-app .bad{color:var(--red); font-weight:700;} .apt-app .warn{color:var(--amber); font-weight:700;}
+  .apt-app .score-big{font-size:2.6rem; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .apt-app .statgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:16px 0;}
+  .apt-app .stat{background:var(--card2); border-radius:10px; padding:14px; text-align:center;}
+  .apt-app .stat .v{font-size:1.35rem; font-weight:800;} .apt-app .stat .l{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:4px;}
+  .apt-app .sol{background:var(--card2); border-left:3px solid var(--accent); border-radius:8px; padding:14px 16px; margin-bottom:12px; font-size:.92rem; line-height:1.5;}
+  .apt-app .sol .qn{font-weight:800; color:var(--accent); margin-bottom:4px;}
+  .apt-app .insight{background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.3); border-radius:10px; padding:12px 15px; margin-bottom:10px; font-size:.92rem; line-height:1.5;}
+  .apt-app .center{text-align:center;}
+  .apt-app ul.instr{margin:14px 0 20px 20px; line-height:1.9; color:var(--muted);}
+  .apt-app .bar-row{display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:.85rem;}
+  .apt-app .bar-row .lbl{width:60px; color:var(--muted); font-weight:700;}
+  .apt-app .bar-row .lbl.wide{width:120px;}
+  .apt-app input[type=number],.apt-app textarea,.apt-app select{background:var(--card2); border:1px solid #e2e8f5; color:var(--text); border-radius:8px; padding:10px; font-size:.95rem; width:100%;}
+  .apt-app textarea{min-height:70px; resize:vertical; font-family:inherit;}
+  .apt-app .form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0;}
+  .apt-app .form-grid label{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:5px;}
+  .apt-app .bar-track{flex:1; background:var(--card2); border-radius:6px; height:22px; overflow:hidden;}
+  .apt-app .bar-fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:6px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; font-size:.75rem; font-weight:800; color:#fff; min-width:34px;}
+  .apt-app .home-link{margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap;}
+  .apt-app .gd-topic{background:var(--card2); border-radius:10px; padding:16px; margin-bottom:12px; line-height:1.6;}
+  .apt-app .gd-topic b{color:var(--amber);}
+
+  @media(max-width:600px){
+    #shellBar{padding:10px 12px;}
+    .news-app header h1{font-size:1.5rem;}
+    .news-app .card{padding:15px;}
+    .apt-app{padding:16px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SPLASH (1s) ══════════════════ -->
+<div id="splash"><div class="splash-inner">🎯 MBA Prep Hub</div></div>
+
+<!-- ══════════════════ LOGIN GATE ══════════════════ -->
+<div id="loginGate" class="hidden">
+  <div class="login-card">
+    <h1>🎯 MBA Prep Hub</h1>
+    <label for="loginName">Your name or nickname</label>
+    <input id="loginName" type="text" placeholder="Your name or nickname" autocomplete="name">
+    <label for="loginMobile">Mobile number (optional)</label>
+    <input id="loginMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Only if you want it as your ID">
+    <div class="err" id="loginErr"></div>
+    <button class="enter" onclick="doLogin()">Enter Hub →</button>
+    <div class="privacy">🔒 <b>Stored only on this device.</b> Your progress lives in this browser and is never sent to any server. No account, no OTP, no tracking. The name is just a label for your saved history.</div>
+  </div>
+</div>
+
+<!-- ══════════════════ SHELL TOP BAR ══════════════════ -->
+<div id="shellBar" class="hidden">
+  <div class="brand">🎯 MBA Prep Hub</div>
+  <div class="shell-nav">
+    <button data-app="apt">🎯 Aptitude Portal</button>
+    <button data-app="news">📰 Market Lens</button>
+    <button data-app="history">📈 My History</button>
+  </div>
+  <div class="user-chip"><span id="userChip"></span><button onclick="logout()">Switch user</button></div>
+</div>
+
+<!-- ══════════════════ APP 1: APTITUDE PORTAL ══════════════════ -->
+<div id="app-apt" class="apt-app hidden">
+ <div class="wrap">
+  <h1>🎯 MBA Placement Prep Portal</h1>
+  <div class="sub">Daily Aptitude + Business GK · AI Mock GD &amp; PI · TCS NQT / AMCAT / CoCubes pattern</div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="card center">
+      <h2 id="welcomeName">Welcome back 👋</h2>
+      <p class="sub" id="homeStatus"></p>
+      <div class="menu">
+        <button class="btn ghost" onclick="location.hash='learn'; applyHash();">📚 Learn the concepts first</button>
+        <button class="btn" onclick="startTest()">▶ Start Today's Test (Day <span id="dayNum"></span>) — 30 Marks</button>
+        <button class="btn ghost" onclick="location.hash='history'; applyHash();">📈 Analytics</button>
+        <button class="btn ghost" onclick="location.hash='gdpi'; applyHash();">🎤 AI Mock GD &amp; PI</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📋 Test Format</h3>
+      <ul class="instr">
+        <li><b>30 questions / 30 marks:</b> 8 Quantitative + 7 Logical Reasoning + 5 Verbal + 5 Business &amp; Marketing GK + <b>5 Marketing &amp; Strategy</b> (sales, services marketing, business strategy — with the theory named).</li>
+        <li><b>Topics rotate every day</b> (LR, Verbal, GK and Marketing are shuffled so you get a different mix daily), and the questions <b>get harder each day</b> (Basic → Intermediate → Advanced).</li>
+        <li>Per-question time is tracked automatically. Target ~90 sec/question.</li>
+        <li>Analytics turns your scores into <b>specific advice</b> (e.g. which section slips under time pressure).</li>
+        <li>Everything saves on <b>this device only</b> — nothing leaves your browser.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TEST -->
+  <div id="test" class="hidden">
+    <div class="topbar">
+      <button class="btn stop" onclick="stopTest()">⏹ Stop &amp; Home</button>
+      <div class="timer">⏱ <span id="clock">00:00</span></div>
+      <div class="timer" id="diffChip" style="font-size:.85rem;"></div>
+      <div class="timer" style="font-weight:600; font-size:.85rem;">Answered: <span id="count">0</span>/30</div>
+      <button class="btn" onclick="confirmSubmit()">Submit ✔</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="card" id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="go(-1)">← Previous</button>
+      <button class="btn ghost" id="nextBtn" onclick="go(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="hidden"></div>
+
+  <!-- ANALYTICS -->
+  <div id="analytics" class="hidden">
+    <div class="home-link"><button class="btn ghost" onclick="location.hash='aptitude'; applyHash();">🏠 Home</button></div>
+    <div id="analyticsBody"></div>
+  </div>
+
+  <!-- GD & PI -->
+  <div id="gdpi" class="hidden">
+    <div class="home-link"><button class="btn ghost" onclick="location.hash='aptitude'; applyHash();">🏠 Home</button></div>
+    <div id="gdpiBody"></div>
+  </div>
+
+  <!-- LEARN (pre-test concepts) -->
+  <div id="learn" class="hidden">
+    <div class="home-link"><button class="btn ghost" onclick="location.hash='aptitude'; applyHash();">🏠 Home</button></div>
+    <div id="learnBody"></div>
+  </div>
+ </div>
+</div>
+
+<!-- ══════════════════ APP 2: MARKET LENS (NEWS) ══════════════════ -->
+<div id="app-news" class="news-app hidden">
+  <header>
+    <h1>🔎 The <span>Market Lens</span></h1>
+    <p class="tag">Live business news, decoded through marketing theory — every single day.</p>
+    <div class="datebar" id="dateBar"></div>
+  </header>
+
+  <nav>
+    <button class="active" data-tab="feed">📰 News + Alignment</button>
+    <button data-tab="vault">📚 Concept Vault</button>
+    <button data-tab="terms">🗣️ Daily 5 Terms</button>
+    <button data-tab="readhist">🕘 Read History</button>
+  </nav>
+
+  <main>
+    <section id="feed" class="visible">
+      <div class="toolbar">
+        <h2>Today's Top Business Headlines</h2>
+        <div class="controls">
+          <select id="regionSel">
+            <option value="in">🇮🇳 India Business</option>
+            <option value="us">🌍 Global Business</option>
+            <option value="tech">💻 Technology</option>
+          </select>
+          <button id="refreshBtn">↻ Refresh</button>
+        </div>
+      </div>
+      <p style="color:var(--muted); font-size:.85rem; margin-bottom:16px;">
+        Each headline is the <b style="color:var(--accent)">Anchor</b>. Click
+        <i>"Decode with Marketing Lens"</i> to reveal the
+        <b style="color:var(--accent2)">Anatomy</b> (the concept at play) and the
+        <b style="color:var(--gold)">Alignment</b> (why this news is a live case study). That's the Triple-A method.
+      </p>
+      <div id="newsContainer"><div class="status">Loading live headlines…</div></div>
+    </section>
+
+    <section id="vault">
+      <div class="toolbar"><h2>The Concept Vault</h2></div>
+      <p style="color:var(--muted); font-size:.88rem; margin-bottom:18px;">
+        A fresh set of frameworks each day (rotates automatically). Learn today's, then watch the news feed prove them.
+      </p>
+      <div class="vault-grid" id="vaultGrid"></div>
+    </section>
+
+    <section id="terms">
+      <div class="toolbar"><h2>Today's 5 Marketing Terms</h2></div>
+      <p style="color:var(--muted); font-size:.88rem; margin-bottom:18px;">
+        Five core concepts from <b>Kotler's "Marketing Management"</b>, rotating automatically each day. Learn the meaning, then use the sentence in a real conversation today — that's how vocabulary sticks.
+      </p>
+      <div id="termsContainer"></div>
+    </section>
+
+    <section id="readhist">
+      <div class="toolbar"><h2>🕘 What You've Read</h2></div>
+      <p style="color:var(--muted); font-size:.88rem; margin-bottom:18px;">
+        A running log of the concepts and Kotler terms shown each day — so you can revisit what you studied <b>yesterday</b> and before.
+      </p>
+      <div id="readhistBody"></div>
+    </section>
+  </main>
+
+  <footer>
+    Built with the Triple-A template: <b>Anchor → Anatomy → Alignment</b>.<br>
+    Live headlines via Google News RSS (with a cached fallback). For deeper analysis, visit
+    <a href="https://www.marketingdive.com/" target="_blank">Marketing Dive</a>.
+  </footer>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   SHELL: user gate (name required, mobile optional, local-only)
+   ══════════════════════════════════════════════════════ */
+function getUser(){ try{ return JSON.parse(localStorage.getItem('mbaHubUser')||'null'); }catch(e){ return null; } }
+function setUser(u){ localStorage.setItem('mbaHubUser', JSON.stringify(u)); }
+function userId(){
+  const u=getUser(); if(!u) return 'guest';
+  if(u.mobile && u.mobile.length) return 'm'+u.mobile;
+  return 'n'+((u.name||'').toLowerCase().replace(/\s+/g,'') || 'guest');
+}
+function userKey(base){ return base+'::'+userId(); }
+
+function showLogin(){
+  document.getElementById('loginGate').classList.remove('hidden');
+  document.getElementById('shellBar').classList.add('hidden');
+  document.getElementById('app-news').classList.add('hidden');
+  document.getElementById('app-apt').classList.add('hidden');
+}
+function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  const mob=document.getElementById('loginMobile').value.trim();
+  const err=document.getElementById('loginErr');
+  if(name.length<2){ err.textContent='Please enter your name or a nickname.'; return; }
+  if(mob.length>0 && !/^\d{10}$/.test(mob)){ err.textContent='Mobile is optional — but if you enter it, use 10 digits.'; return; }
+  err.textContent='';
+  setUser({name:name, mobile:mob});
+  document.getElementById('loginGate').classList.add('hidden');
+  startHub();
+}
+function logout(){
+  localStorage.removeItem('mbaHubUser');           // history stays saved under the id
+  if(location.hash) location.hash='';
+  document.getElementById('loginName').value='';
+  document.getElementById('loginMobile').value='';
+  showLogin();
+}
+function startHub(){
+  const u=getUser();
+  document.getElementById('shellBar').classList.remove('hidden');
+  document.getElementById('userChip').innerHTML='👤 <b>'+(u?u.name:'')+'</b>';
+  initNews();
+  initHome();
+  applyHash();
+}
+function setShellActive(app){
+  document.querySelectorAll('.shell-nav button').forEach(b=>b.classList.toggle('active', b.dataset.app===app));
+}
+function goApp(app){
+  if(app==='news'){
+    document.getElementById('app-apt').classList.add('hidden');
+    document.getElementById('app-news').classList.remove('hidden');
+    setShellActive('news');
+  } else if(app==='apt'){
+    document.getElementById('app-news').classList.add('hidden');
+    document.getElementById('app-apt').classList.remove('hidden');
+    show('home');
+    setShellActive('apt');
+  } else if(app==='history'){
+    document.getElementById('app-news').classList.add('hidden');
+    document.getElementById('app-apt').classList.remove('hidden');
+    renderAnalytics(); show('analytics');
+    setShellActive('history');
+  }
+  window.scrollTo(0,0);
+}
+function newsTab(name){
+  document.getElementById('app-apt').classList.add('hidden');
+  document.getElementById('app-news').classList.remove('hidden');
+  setShellActive('news');
+  document.querySelectorAll('#app-news nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#app-news section').forEach(s=>s.classList.remove('visible'));
+  const btn=document.querySelector('#app-news nav button[data-tab="'+name+'"]');
+  if(btn) btn.classList.add('active');
+  const sec=document.getElementById(name);
+  if(sec) sec.classList.add('visible');
+  window.scrollTo(0,0);
+}
+function applyHash(){
+  if(!getUser()){ showLogin(); return; }
+  const h=(location.hash||'').replace('#','').toLowerCase();
+  if(['vault','concepts'].includes(h)) return newsTab('vault');
+  if(['terms','daily5','words'].includes(h)) return newsTab('terms');
+  if(['news','market-lens','marketlens','feed','headlines'].includes(h)) return newsTab('feed');
+  if(['readhist','read-history','reading','readhistory'].includes(h)){ renderReadHistory(); return newsTab('readhist'); }
+  if(['history','analytics','progress','dashboard'].includes(h)) return goApp('history');
+  if(['gdpi','gd-pi','gd','pi','mock'].includes(h)){ renderGDPI(); document.getElementById('app-news').classList.add('hidden'); document.getElementById('app-apt').classList.remove('hidden'); show('gdpi'); setShellActive('apt'); window.scrollTo(0,0); return; }
+  if(['learn','teach','concepts-learn'].includes(h)){ renderLearn(); document.getElementById('app-news').classList.add('hidden'); document.getElementById('app-apt').classList.remove('hidden'); show('learn'); setShellActive('apt'); window.scrollTo(0,0); return; }
+  if(['aptitude','test','portal','home','prep'].includes(h)) return goApp('apt');
+  return goApp('apt');
+}
+
+/* ══════════════════════════════════════════════════════
+   MARKET LENS — Concept Vault
+   ══════════════════════════════════════════════════════ */
+const CONCEPTS = {
+  stp:{name:"STP: Segmentation, Targeting, Positioning",tag:"The master framework behind every strategy",def:"Divide the market into groups (segmentation), pick which group to serve (targeting), and craft how you want to be perceived by them (positioning).",example:"<b>Real case:</b> Maruti sells the Alto to first-time buyers and the Grand Vitara to premium families — same company, different segments, different positioning.",align:h=>`Behind this story sits a segmentation decision. Ask: <b>who exactly is this move aimed at, and how does it reposition the company in that group's mind?</b>`},
+  skimming:{name:"Price Skimming & Product Life Cycle",tag:"Launch high, harvest early adopters, then descend",def:"Setting a high initial price at launch to capture early adopters and maximize margin, then lowering it in stages as the product moves through its life cycle toward the mass market.",example:"<b>Real case:</b> Apple launched Vision Pro at $3,499 for status-driven early adopters — funding the cheaper versions that follow.",align:h=>`A launch is the <b>Introduction stage</b> of the product life cycle. A premium price with limited supply signals skimming; a low price signals penetration.`},
+  integration:{name:"Horizontal Integration & Market Consolidation",tag:"Buy the competitor, buy the market",def:"When a company acquires or merges with another at the same stage of the value chain, it removes a rival, gains their customers instantly, and increases pricing power.",example:"<b>Real case:</b> Facebook buying Instagram — eliminating a future rival while acquiring its young audience overnight.",align:h=>`Deals like this are <b>customer-base shortcuts</b>. Watch what happens next to prices, choice, and the combined brand architecture.`},
+  signaling:{name:"Signaling Theory & Brand Equity",tag:"What companies say to markets without ads",def:"Actions like IPOs, big investor moves, or stock performance send signals about a firm's confidence and health. Brand equity determines how those signals are received.",example:"<b>Real case:</b> When a startup files for IPO, the roadshow is essentially a brand campaign aimed at investors instead of consumers.",align:h=>`This is <b>marketing to investors</b>. The prospectus is the brochure, the valuation is the price tag, and brand equity decides whether the market believes the story.`},
+  pestle:{name:"PESTLE: The Macro-Environment",tag:"Forces no marketer controls but every marketer must read",def:"Political, Economic, Social, Technological, Legal and Environmental forces shape demand from outside. Tariffs, currency moves and regulation are classic P, E and L factors.",example:"<b>Real case:</b> US tariffs on imports force brands to either absorb costs or raise prices — a pure macro-environment squeeze.",align:h=>`This is the <b>macro-environment</b> acting on business. It forces 4-Ps responses: pricing changes, new sourcing, even repositioning as 'locally made'.`},
+  diffusion:{name:"Diffusion of Innovation",tag:"Innovators → Early Adopters → Majority → Laggards",def:"New technology spreads through predictable adopter groups. Marketing must change its message at each stage: novelty for innovators, proof for the majority, simplicity for laggards.",example:"<b>Real case:</b> AI tools were marketed as futuristic in 2023; by 2026 they're marketed as time-savers your competitor already uses.",align:h=>`Ask: <b>which adopter group is this aimed at right now?</b> The vocabulary — 'revolutionary' vs 'reliable' — tells you where the product sits on the adoption curve.`},
+  costlead:{name:"Porter's Cost Leadership",tag:"Win by being the cheapest to operate",def:"Build a structurally lower cost base than rivals so you can either undercut on price or bank fatter margins at the same price.",example:"<b>Real case:</b> IKEA's flat-packs, self-assembly and warehouse stores strip cost out of every step — funding permanently low prices.",align:h=>`A leaner cost base gives a firm <b>pricing ammunition</b>. The question: is this trimming fat, or cutting the muscle customers actually value?`},
+  alliance:{name:"Co-branding & Strategic Alliances",tag:"Borrowed equity: 1 + 1 = 3",def:"Two brands pair up so each borrows the other's credibility, audience or capability — sharing cost and risk while multiplying reach.",example:"<b>Real case:</b> Nike × Apple (Nike Run Club on Apple Watch) — Apple gains fitness credibility, Nike gains a tech platform.",align:h=>`Partnerships are <b>equity transfers</b>. Judge the deal by what each brand borrows — and what it risks if the partner stumbles.`},
+  imc:{name:"Integrated Marketing Communications (IMC)",tag:"One brand, one voice, every channel",def:"Coordinating advertising, PR, sponsorships, digital and sales promotion so every touchpoint tells the same story.",example:"<b>Real case:</b> Coca-Cola's 'Share a Coke' ran identically on packaging, billboards, social media and in-store — one idea, everywhere.",align:h=>`A campaign only compounds when every channel pushes the same single idea. Fragmented messages spend the same money for a fraction of the recall.`},
+  ansoff:{name:"Ansoff Matrix: Growth Strategies",tag:"Four doors to growth, each riskier than the last",def:"Growth comes from market penetration, market development, product development, or diversification.",example:"<b>Real case:</b> Starbucks entering Italy = market development. Starbucks launching olive-oil coffee = product development.",align:h=>`Identify the quadrant: <b>new market? new product? both?</b> The further from home base, the higher the risk.`},
+  crisis:{name:"Public Relations & Crisis Management",tag:"Reputation is earned in years, spent in hours",def:"How organizations protect brand trust when facing scrutiny — probes, lawsuits, recalls, scandals. Speed, transparency and consistency decide whether trust survives.",example:"<b>Real case:</b> J&J's 1982 Tylenol recall — pulling every bottle instantly — remains the gold standard of crisis response.",align:h=>`Watch the response playbook: deny, deflect, or own it? The first 48 hours shape perception far longer than the ruling itself.`},
+  kpi:{name:"Marketing ROI & Performance Metrics",tag:"Revenue is the scoreboard of past marketing",def:"Earnings, sales growth and margins are lagging indicators of marketing effectiveness — pricing power and brand strength show up quarters later.",example:"<b>Real case:</b> When a brand raises prices and revenue still grows, that's measurable brand equity.",align:h=>`Rising revenue with stable prices = demand strength. Rising revenue via discounts = bought growth. Falling revenue despite ad spend = a positioning problem.`},
+  green:{name:"Green Marketing & Sustainability Positioning",tag:"Values as a value proposition",def:"Building brand preference around environmental responsibility. Powerful with younger consumers — but greenwashing destroys trust faster than silence.",example:"<b>Real case:</b> Patagonia's 'Don't Buy This Jacket' ad — anti-consumption messaging that deepened loyalty and sales.",align:h=>`The test is substance: real operational change earns durable loyalty; cosmetic claims invite greenwashing backlash.`},
+  place:{name:"Distribution & Channel Strategy (Place)",tag:"The forgotten P that decides who can even buy you",def:"How products reach buyers — retail, e-commerce, D2C, quick commerce. Channel choice shapes price, experience and who your real customer is.",example:"<b>Real case:</b> Nike cutting ties with some retailers to push its own app and stores — trading reach for control and data.",align:h=>`Every channel shift re-answers: who reaches the customer, who owns the data, and who keeps the margin.`},
+  fourps:{name:"The 4 Ps: Marketing Mix",tag:"Product, Price, Place, Promotion — the control panel",def:"The four levers every marketer controls. Strategy is how you set all four coherently.",example:"<b>Real case:</b> A premium chocolate brand: artisan product, high price, boutique-only distribution, minimalist ads — all four Ps agree.",align:h=>`Ask: <b>which P just moved?</b> A price change that contradicts the product's positioning creates friction customers can feel.`},
+  penetration:{name:"Penetration Pricing",tag:"Price low, land fast, lock in",def:"Launching at a deliberately low price to grab market share quickly, build habits and create scale advantages before raising prices later.",example:"<b>Real case:</b> Jio launched with free data — acquiring hundreds of millions of users before monetizing.",align:h=>`The bet: today's losses buy tomorrow's habits and switching costs. Watch for the monetization turn.`}
+};
+
+const RULES = [
+  {re:/(merger|acquisit|acquire|takeover|buyout|buys? \d|stake in|to buy)/i, c:"integration"},
+  {re:/(ipo|drhp|files? for (listing|ipo)|public issue|listing|nasdaq|debut on)/i, c:"signaling"},
+  {re:/(tariff|trade war|export|import|duty|sanction|trade deal)/i, c:"pestle"},
+  {re:/(free|zero cost|cheapest|undercut|slash(es|ed)? price|price war)/i, c:"penetration"},
+  {re:/(launch|unveil|introduc|debut|rolls? out|new model|flagship)/i, c:"skimming"},
+  {re:/(price|pricing|discount|hike|costlier|cheaper|premium)/i, c:"fourps"},
+  {re:/(rupee|dollar|currency|forex|inflation|interest rate|rbi|fed |central bank|gdp)/i, c:"pestle"},
+  {re:/(sensex|nifty|stock|shares|market cap|rally|investor|valuation|earnings call)/i, c:"signaling"},
+  {re:/\b(ai|artificial intelligence|chip|semiconductor|tech|digital|robot|quantum|5g|6g)\b/i, c:"diffusion"},
+  {re:/(layoff|job cut|restructur|cost[- ]cut|downsiz|efficiency drive)/i, c:"costlead"},
+  {re:/(partnership|tie[- ]up|collaborat|joint venture|alliance|teams? up)/i, c:"alliance"},
+  {re:/(ad campaign|advertis|brand ambassador|sponsor|endorse|commercial)/i, c:"imc"},
+  {re:/(expan|enters|new market|opens? (store|plant|factory)|foray|global push)/i, c:"ansoff"},
+  {re:/(regulat|notice to|probe|fine[ds]?|ban(s|ned)?|lawsuit|court|sebi|antitrust|investigat)/i, c:"crisis"},
+  {re:/(revenue|profit|quarterly|q[1-4] results|earnings|sales (rise|fall|jump|drop)|net income)/i, c:"kpi"},
+  {re:/\b(ev|electric vehicle|solar|green|sustainab|carbon|renewable|climate)\b/i, c:"green"},
+  {re:/(retail|e-?commerce|online (store|sales)|delivery|quick commerce|supermarket|d2c)/i, c:"place"},
+];
+function matchConcept(title){ for(const r of RULES){ if(r.re.test(title)) return r.c; } return "stp"; }
+
+/* Cached fallback headlines (shown if the live feed is unreachable) */
+const FALLBACK_NEWS = {
+  in:[
+    {title:"Reliance Retail acquires majority stake in a regional grocery chain", source:"Sample"},
+    {title:"RBI holds interest rates steady amid easing inflation", source:"Sample"},
+    {title:"Tata Motors unveils new electric SUV at a lower starting price", source:"Sample"},
+    {title:"Fintech startup files draft papers for a ₹2,000 crore IPO", source:"Sample"},
+    {title:"Amul expands distribution into quick-commerce platforms", source:"Sample"},
+    {title:"Zomato launches a premium subscription tier for frequent diners", source:"Sample"}
+  ],
+  us:[
+    {title:"Global brand deepens partnership with a fitness app for connected workouts", source:"Sample"},
+    {title:"Government proposes new tariffs on imported electronics", source:"Sample"},
+    {title:"Retail giant reports 8% rise in quarterly profit", source:"Sample"},
+    {title:"Consumer brand cuts ties with retailers to push its own D2C app", source:"Sample"},
+    {title:"Beverage major rolls out one unified 'share' campaign across channels", source:"Sample"},
+    {title:"Automaker slashes EV prices to grab market share before rivals react", source:"Sample"}
+  ],
+  tech:[
+    {title:"AI chip demand drives record semiconductor investment", source:"Sample"},
+    {title:"Startup unveils flagship AI device at a premium launch price", source:"Sample"},
+    {title:"Two tech firms announce a joint venture on cloud infrastructure", source:"Sample"},
+    {title:"Regulator opens antitrust probe into a large platform", source:"Sample"},
+    {title:"Quick-commerce app expands delivery to new cities", source:"Sample"},
+    {title:"Chipmaker reports strong quarterly earnings on AI demand", source:"Sample"}
+  ]
+};
+
+const GLOSSARY = [
+  {t:"Value Proposition", d:"The clear reason a customer should choose you — the specific benefit you promise better than anyone else.", u:"“What's the <b>value proposition</b> of this canteen over the one next door? Speed? Taste? Price?”"},
+  {t:"Brand Equity", d:"The extra value a product carries purely because of its name — the trust and recognition built over time.", u:"“People pay ₹300 for that coffee because of <b>brand equity</b>, not the beans.”"},
+  {t:"Target Audience", d:"The specific group of people a product or message is designed for.", u:"“Before you post that, who's the <b>target audience</b> — students or working professionals?”"},
+  {t:"Positioning", d:"The distinct place a brand occupies in the customer's mind relative to competitors.", u:"“Volvo's <b>positioning</b> is safety. Say 'Volvo' and the mind says 'safe'.”"},
+  {t:"Call to Action (CTA)", d:"The instruction that tells the audience exactly what to do next — buy, subscribe, register.", u:"“Your poster looks great, but it has no <b>CTA</b>. What should people do after seeing it?”"},
+  {t:"Churn", d:"The rate at which customers stop buying or unsubscribe over a period.", u:"“The gym has huge January signups but massive <b>churn</b> by March.”"},
+  {t:"Conversion Rate", d:"The percentage of people who take the desired action out of everyone who saw the offer.", u:"“100 people saw the stall, 8 bought — that's an 8% <b>conversion rate</b>.”"},
+  {t:"Word of Mouth (WOM)", d:"Recommendations passed between people — the most trusted and cheapest form of promotion.", u:"“That bakery does zero ads. Pure <b>word of mouth</b> keeps the queue long.”"},
+  {t:"Unique Selling Proposition (USP)", d:"The one specific thing that makes your offer different from every alternative.", u:"“Every café here sells coffee. What's your <b>USP</b> — is it the rooftop? The books?”"},
+  {t:"Market Share", d:"Your slice of total sales in a category, expressed as a percentage.", u:"“Two shops on this street sell momos, but that one has 80% of the <b>market share</b>.”"},
+  {t:"Impulse Purchase", d:"An unplanned buy triggered by placement, mood, or offer — not by need.", u:"“The chocolates at the billing counter exist purely for the <b>impulse purchase</b>.”"},
+  {t:"Loss Leader", d:"A product sold at a loss to pull customers in, who then buy profitable items.", u:"“₹10 cold drink is the <b>loss leader</b>; they profit on the fries you add.”"},
+  {t:"Customer Retention", d:"Keeping existing customers coming back — usually 5x cheaper than acquiring new ones.", u:"“The loyalty card isn't generosity, it's <b>customer retention</b> strategy.”"},
+  {t:"Niche Market", d:"A small, specific segment with distinct needs that big players often ignore.", u:"“Left-handed guitars are a <b>niche market</b> — small, loyal, underserved.”"},
+  {t:"Brand Loyalty", d:"When customers repeatedly choose the same brand and resist switching, even at a higher price.", u:"“He won't touch any phone but iPhone — that's <b>brand loyalty</b> at work.”"},
+  {t:"Anchor Pricing", d:"Showing a higher reference price first so the actual price feels like a bargain.", u:"“'Was ₹4,999, now ₹1,999' — the old price is just an <b>anchor</b>.”"},
+  {t:"FOMO Marketing", d:"Creating fear of missing out through limited time, limited stock, or exclusivity.", u:"“'Only 3 seats left' is textbook <b>FOMO marketing</b> — check if it's even true.”"},
+  {t:"Freemium", d:"Offering a free basic version to build a user base, then charging for premium features.", u:"“Spotify's <b>freemium</b> model: the ads exist to sell you the ad-free version.”"},
+  {t:"Guerrilla Marketing", d:"Unconventional, low-budget tactics that create outsized attention through surprise or creativity.", u:"“Flash mobs and chalk art outside the mall — pure <b>guerrilla marketing</b>.”"},
+  {t:"Touchpoint", d:"Any moment a customer interacts with a brand — ad, store, app, delivery box, support call.", u:"“The delivery bag is a <b>touchpoint</b> too. A greasy one undoes a great meal.”"},
+  {t:"Cannibalization", d:"When a company's new product eats the sales of its own existing product.", u:"“The mini version is <b>cannibalizing</b> the flagship — same buyers, lower margin.”"},
+  {t:"Early Adopter", d:"Customers who embrace new products first, tolerate flaws, and influence the majority.", u:"“He queued overnight for a phone with known bugs — a classic <b>early adopter</b>.”"},
+  {t:"Halo Effect", d:"When positive feelings about one product spill over onto everything else the brand makes.", u:"“People trust the company's new watch instantly — that's the phone's <b>halo effect</b>.”"},
+  {t:"Price Elasticity", d:"How sensitively demand reacts to price changes. Essentials are inelastic; luxuries are elastic.", u:"“Petrol demand barely moves with price — low <b>price elasticity</b>.”"},
+  {t:"Point of Sale (POS)", d:"The place and moment where the transaction happens — a powerful last-second influence zone.", u:"“Gum, batteries, magazines — the <b>POS</b> display is the store's best salesman.”"},
+  {t:"Upselling", d:"Persuading a customer to buy a more expensive version of what they came for.", u:"“'For just ₹40 more, make it large' — smooth <b>upselling</b>.”"},
+  {t:"Cross-selling", d:"Offering related add-ons to what the customer is already buying.", u:"“'Would you like a screen guard with that phone?' — that's <b>cross-selling</b>.”"},
+  {t:"Brand Ambassador", d:"A person — celebrity or loyal customer — who publicly represents and promotes a brand.", u:"“Your friend who convinces everyone to switch banks is an unpaid <b>brand ambassador</b>.”"},
+  {t:"Market Penetration", d:"Increasing sales of existing products in existing markets — the lowest-risk growth route.", u:"“'Buy 2 get 1' isn't about profit today; it's <b>market penetration</b>.”"},
+  {t:"Perceived Value", d:"What customers believe something is worth — which matters more than what it costs to make.", u:"“Same water, glass bottle, ₹200 — packaging created the <b>perceived value</b>.”"},
+  {t:"Scarcity Principle", d:"People desire things more when they seem rare or running out.", u:"“'Limited edition' turns an ordinary sneaker into a hunt — the <b>scarcity principle</b>.”"},
+  {t:"Customer Journey", d:"The full path from first hearing about a product to buying and beyond.", u:"“Map the <b>customer journey</b>: where do people hear of us, and where do we lose them?”"},
+  {t:"Pain Point", d:"A specific problem or frustration a customer has that a product promises to solve.", u:"“Long queues are the <b>pain point</b>; the app's whole pitch is skipping them.”"},
+  {t:"Brand Voice", d:"The consistent personality in all of a brand's communication — witty, formal, warm, bold.", u:"“Zomato's notifications sound like a funny friend — that's deliberate <b>brand voice</b>.”"},
+  {t:"Product-Market Fit", d:"When a product satisfies a strong market demand so well that growth starts pulling itself.", u:"“They stopped chasing customers; customers chase them — that's <b>product-market fit</b>.”"},
+  {t:"A/B Testing", d:"Showing two versions to different groups to measure which performs better before committing.", u:"“Don't argue about the poster color — <b>A/B test</b> both and let the data decide.”"},
+  {t:"Organic Reach", d:"The audience you reach without paying — through shares, search, and follows.", u:"“The reel got 50k views with zero ad spend — pure <b>organic reach</b>.”"},
+  {t:"Influencer Marketing", d:"Partnering with individuals who have engaged audiences to promote products with borrowed trust.", u:"“Her 10k loyal followers beat a billboard — micro-<b>influencer marketing</b> works.”"},
+  {t:"Decoy Pricing", d:"Adding a deliberately unattractive option to make another option look like the obvious choice.", u:"“Small ₹200, Medium ₹380, Large ₹400 — the medium is a <b>decoy</b> to sell larges.”"},
+  {t:"First-Mover Advantage", d:"The edge gained by being first into a market: recognition, loyalty, and setting the standard.", u:"“Everyone says 'book an Ola/Uber' — naming rights are a <b>first-mover advantage</b>.”"}
+];
+
+const FEEDS = {
+  in:  "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en",
+  us:  "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en",
+  tech:"https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en"
+};
+function cleanTitle(t){ return t.replace(/\s+-\s+[^-]+$/, "").trim(); }
+function sourceOf(t){ const m = t.match(/\s+-\s+([^-]+)$/); return m ? m[1].trim() : "News"; }
+function timeAgo(dateStr){
+  const then = new Date(dateStr.replace(" ", "T") + "Z");
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if(isNaN(mins)) return "";
+  if(mins < 60) return mins + " min ago";
+  const h = Math.floor(mins/60);
+  if(h < 24) return h + " hr ago";
+  return Math.floor(h/24) + " day(s) ago";
+}
+function decodeCardHTML(item){
+  const title=item.title;
+  const c=CONCEPTS[matchConcept(title)];
+  const link=item.link || ("https://news.google.com/search?q="+encodeURIComponent(title));
+  const meta = item.pubDate ? (item.source+" · "+timeAgo(item.pubDate)) : (item.source+" · sample headline");
+  const readLink = item.link ? `<a href="${link}" target="_blank" rel="noopener">Read the full story →</a>` : `<a href="${link}" target="_blank" rel="noopener">Search this story →</a>`;
+  return `
+    <div class="meta">${meta}</div>
+    <h3><a href="${link}" target="_blank" rel="noopener">${title}</a></h3>
+    <span class="concept-chip">🧭 ${c.name.split(":")[0]}</span>
+    <button class="toggle-btn">Decode with Marketing Lens ▾</button>
+    <div class="aaa">
+      <div class="row"><span class="label anchor">⚓ Anchor — the news</span><p>${title}. ${readLink}</p></div>
+      <div class="row"><span class="label anatomy">🔬 Anatomy — the concept</span><p><b>${c.name}.</b> ${c.def}</p></div>
+      <div class="row"><span class="label align">🧩 Alignment — the blueprint</span><p>${c.align(title)}</p></div>
+    </div>`;
+}
+function renderNewsCards(items, noteHTML){
+  const box=document.getElementById("newsContainer");
+  box.innerHTML = noteHTML || "";
+  items.slice(0,12).forEach(item=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=decodeCardHTML(item);
+    card.querySelector(".toggle-btn").addEventListener("click", e=>{
+      const panel=card.querySelector(".aaa");
+      panel.classList.toggle("open");
+      e.target.textContent=panel.classList.contains("open")?"Hide the lens ▴":"Decode with Marketing Lens ▾";
+    });
+    box.appendChild(card);
+  });
+}
+function showFallbackNews(region, reason){
+  const items=(FALLBACK_NEWS[region]||FALLBACK_NEWS.in).map(x=>({title:x.title, source:x.source, link:null, pubDate:null}));
+  const note=`<div class="feednote">⚠️ Live feed unavailable right now (${reason}). Showing sample headlines so you can still practise the Triple-A decode. Hit ↻ Refresh to retry the live feed.</div>`;
+  renderNewsCards(items, note);
+}
+async function loadNews(){
+  const box=document.getElementById("newsContainer");
+  box.innerHTML='<div class="status">Loading live headlines…</div>';
+  const region=document.getElementById("regionSel").value;
+  const api="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(FEEDS[region]);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(), 8000);   // never hang forever
+  try{
+    const res=await fetch(api,{signal:controller.signal});
+    clearTimeout(timer);
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    if(data.status!=="ok" || !data.items || !data.items.length) throw new Error("empty feed");
+    const items=data.items.map(it=>({title:cleanTitle(it.title), source:sourceOf(it.title), link:it.link, pubDate:it.pubDate}));
+    renderNewsCards(items, "");
+  }catch(err){
+    clearTimeout(timer);
+    showFallbackNews(region, err.name==="AbortError"?"timed out":err.message);
+  }
+}
+/* ---------- reading log: remember what you studied each day ---------- */
+function loadReadLog(){ try{ return JSON.parse(localStorage.getItem(userKey('mbaReadLog'))||'{}'); }catch(e){ return {}; } }
+function saveReadLog(o){ try{ localStorage.setItem(userKey('mbaReadLog'), JSON.stringify(o)); }catch(e){} }
+function dateKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function logReading(kind, items){
+  const log=loadReadLog(), k=dateKey();
+  if(!log[k]) log[k]={concepts:[],terms:[],learn:[]};
+  const set=new Set(log[k][kind]||[]);
+  (items||[]).forEach(x=>set.add(x));
+  log[k][kind]=Array.from(set);
+  const keys=Object.keys(log).sort().reverse();
+  if(keys.length>30) keys.slice(30).forEach(dk=>delete log[dk]);
+  saveReadLog(log);
+}
+function renderReadHistory(){
+  const log=loadReadLog();
+  const keys=Object.keys(log).sort().reverse();
+  const el=document.getElementById('readhistBody');
+  if(!el) return;
+  if(!keys.length){ el.innerHTML='<div class="status">Nothing logged yet. Open the Concept Vault and Daily 5 Terms — what you read each day (including yesterday) will appear here.</div>'; return; }
+  const todayK=dateKey(), yK=dateKey(new Date(Date.now()-86400000));
+  el.innerHTML=keys.slice(0,12).map(k=>{
+    const d=log[k];
+    const label=k===todayK?'🟢 Today':k===yK?'🟡 Yesterday':'📅 '+k;
+    const concepts=(d.concepts||[]).join(', ')||'—';
+    const terms=(d.terms||[]).join(', ')||'—';
+    const learn=(d.learn&&d.learn.length)?'Reviewed aptitude tricks ('+d.learn.join(', ')+')':'—';
+    return `<div class="card">
+      <div class="meta">${label} · ${k}</div>
+      <p style="font-size:.9rem;margin-bottom:6px;"><b style="color:var(--accent2);">Concept Vault:</b> ${concepts}</p>
+      <p style="font-size:.9rem;margin-bottom:6px;"><b style="color:var(--gold);">Kotler terms:</b> ${terms}</p>
+      <p style="font-size:.9rem;"><b style="color:var(--accent);">Aptitude:</b> ${learn}</p>
+    </div>`;
+  }).join('');
+}
+function renderVault(){
+  const all=Object.values(CONCEPTS);
+  const day=Math.floor(Date.now()/86400000);
+  const start=(day*6)%all.length;
+  const todays=[]; for(let i=0;i<6;i++) todays.push(all[(start+i)%all.length]);
+  logReading('concepts', todays.map(c=>c.name.split(':')[0]));
+  document.getElementById("vaultGrid").innerHTML = todays.map(c=>`
+    <div class="vcard"><h3>${c.name}</h3><div class="vtag">${c.tag}</div><p>${c.def}</p><div class="ex">${c.example}</div></div>`).join("");
+}
+/* Daily 5 — genuine terms from Kotler's "Marketing Management" */
+const KOTLER_TERMS = [
+  {t:"Marketing Myopia", d:"Focusing on selling products instead of meeting underlying customer needs — a short-sighted trap (Levitt, popularised by Kotler).", u:"“Railroads failed because of <b>marketing myopia</b> — they thought they were in trains, not transport.”"},
+  {t:"Needs, Wants & Demands", d:"Needs are basic requirements; wants are needs shaped by culture; demands are wants backed by buying power.", u:"“Thirst is a need; a cola is a want; a want you can pay for becomes <b>demand</b>.”"},
+  {t:"Value Proposition", d:"The whole cluster of benefits a company promises to deliver to satisfy customer needs.", u:"“Their <b>value proposition</b> isn't cheap coffee — it's a reliable 'third place' to sit and work.”"},
+  {t:"Customer Perceived Value", d:"The difference between the prospect's total benefits and total costs of an offering versus alternatives.", u:"“Buyers pay more when the <b>perceived value</b> — brand, service, time saved — beats the price.”"},
+  {t:"Customer Satisfaction", d:"A person's feeling of pleasure or disappointment from comparing a product's performance to expectations.", u:"“Under-promise and over-deliver — that gap drives <b>customer satisfaction</b>.”"},
+  {t:"Customer Lifetime Value (CLV)", d:"The net present value of the stream of profits expected over a customer's entire relationship.", u:"“Don't chase one sale — a loyal member's <b>CLV</b> funds the whole acquisition budget.”"},
+  {t:"Marketing Mix (4 Ps)", d:"The controllable tools — Product, Price, Place, Promotion — used to pursue marketing objectives.", u:"“Run the launch through the <b>marketing mix</b>: which P are we actually changing?”"},
+  {t:"STP", d:"Segmentation, Targeting and Positioning — the strategic core: divide the market, choose whom to serve, and design a distinct place in their mind.", u:"“Before any ad, do your <b>STP</b> — who exactly, and what do we stand for to them?”"},
+  {t:"Market Segmentation", d:"Dividing a market into distinct groups of buyers with different needs, characteristics or behaviour.", u:"“<b>Segmentation</b> first: students and families buy the same product for opposite reasons.”"},
+  {t:"Target Market", d:"The segment(s) a company chooses to serve after evaluating their attractiveness and fit.", u:"“Everyone is not your <b>target market</b> — pick the segment you can win.”"},
+  {t:"Positioning", d:"Designing the offering and image to occupy a distinctive place in the minds of the target market.", u:"“Volvo's <b>positioning</b> is 'safety' — one word owned in the customer's mind.”"},
+  {t:"Points of Difference (PODs)", d:"Attributes or benefits consumers strongly associate with your brand and can't get elsewhere.", u:"“Its <b>point of difference</b> is same-day delivery — no rival matches it here.”"},
+  {t:"Points of Parity (POPs)", d:"Attributes not unique to a brand but necessary to be considered a legitimate player.", u:"“Clean stores are a <b>point of parity</b> — you don't win on them, but you lose without them.”"},
+  {t:"Brand Equity", d:"The added value endowed on a product by the brand — the differential effect brand knowledge has on response.", u:"“People pay a premium purely for the logo — that's <b>brand equity</b>.”"},
+  {t:"Product Life Cycle (PLC)", d:"The stages a product passes through: Introduction, Growth, Maturity and Decline — each needing a different strategy.", u:"“It's in <b>maturity</b> of the PLC now — defend share, don't overspend on awareness.”"},
+  {t:"Product Mix", d:"The set of all products and items a seller offers — described by width, length, depth and consistency.", u:"“Adding shampoos widened the <b>product mix</b> beyond soaps.”"},
+  {t:"Line Extension", d:"Introducing new variants (flavour, size, form) within an existing product line and brand name.", u:"“A new 'zero-sugar' variant is a <b>line extension</b>, not a new brand.”"},
+  {t:"Brand Extension", d:"Using an established brand name to launch a product in a different category.", u:"“The phone maker's smartwatch is a <b>brand extension</b> riding existing trust.”"},
+  {t:"BCG Growth-Share Matrix", d:"A portfolio tool classifying units as Stars, Cash Cows, Question Marks or Dogs by market growth and share.", u:"“That product is a <b>cash cow</b> — milk it to fund the question marks.”"},
+  {t:"Holistic Marketing", d:"An approach integrating relationship, internal, integrated and performance marketing so everything reinforces the brand.", u:"“<b>Holistic marketing</b> means the delivery guy is part of the brand too.”"},
+  {t:"Relationship Marketing", d:"Building mutually satisfying long-term relationships with key stakeholders to earn and keep their business.", u:"“Loyalty programs are <b>relationship marketing</b> — retention beats acquisition on cost.”"},
+  {t:"Societal Marketing Concept", d:"Delivering value in a way that maintains or improves both the consumer's and society's well-being.", u:"“Selling healthier options reflects the <b>societal marketing concept</b>, not just profit.”"},
+  {t:"Demarketing", d:"Deliberately discouraging demand — temporarily or permanently — when it exceeds supply or is unhealthy.", u:"“Peak-hour surge pricing is a form of <b>demarketing</b> to smooth demand.”"},
+  {t:"Marketing Channel (Place)", d:"The set of interdependent organisations making a product available for use or consumption.", u:"“Going D2C rewrites the <b>marketing channel</b> — they own the customer now.”"},
+  {t:"Four Cs", d:"The customer's view of the 4 Ps: Customer solution, Cost, Convenience and Communication.", u:"“Reframe the mix as the <b>Four Cs</b> — start from the buyer, not the product.”"}
+];
+function renderTerms(){
+  const dayIndex=Math.floor(Date.now()/86400000);
+  const start=(dayIndex*5)%KOTLER_TERMS.length;
+  let html="", names=[];
+  for(let i=0;i<5;i++){
+    const term=KOTLER_TERMS[(start+i)%KOTLER_TERMS.length];
+    names.push(term.t);
+    html+=`<div class="term-card"><div class="term-num">${i+1}</div><div><h3>${term.t}</h3><div class="def">${term.d}</div><div class="use"><b>Use it today:</b> ${term.u}</div></div></div>`;
+  }
+  logReading('terms', names);
+  document.getElementById("termsContainer").innerHTML=html;
+}
+let _newsReady=false;
+function initNews(){
+  if(_newsReady) return;
+  _newsReady=true;
+  document.getElementById("dateBar").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  renderVault(); renderTerms(); loadNews();
+  document.getElementById("refreshBtn").addEventListener("click", loadNews);
+  document.getElementById("regionSel").addEventListener("change", loadNews);
+  document.querySelectorAll('#app-news nav button').forEach(btn=>{
+    btn.addEventListener("click", ()=>{ const tab=btn.dataset.tab; location.hash=(tab==='feed')?'news':tab; applyHash(); });
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   APTITUDE — large bank, rotates daily so the 25 don't repeat
+   ══════════════════════════════════════════════════════ */
+const POOL = {
+ Quantitative:[
+  {t:"A can complete a piece of work in 12 days and B in 18 days. Working together, in how many days will they finish?",o:["6 days","7.2 days","7.5 days","8 days"],a:1,s:"1/12 + 1/18 = 5/36 → 36/5 = 7.2 days. Shortcut: (12×18)/(12+18)."},
+  {t:"An article is sold for ₹540 at a profit of 20%. What is the cost price?",o:["₹432","₹450","₹460","₹500"],a:1,s:"CP = 540/1.2 = ₹450 (×5/6)."},
+  {t:"A 150 m long train crosses a pole in 10 seconds. Its speed in km/h?",o:["45","50","54","60"],a:2,s:"150/10 = 15 m/s; ×18/5 = 54 km/h."},
+  {t:"Sugar price rises 25%. By what % must consumption fall to keep spend the same?",o:["15%","20%","25%","30%"],a:1,s:"r/(100+r)×100 = 25/125×100 = 20%."},
+  {t:"Two dice are rolled. Probability the sum is 9?",o:["1/6","1/9","1/12","5/36"],a:1,s:"(3,6),(4,5),(5,4),(6,3) = 4/36 = 1/9."},
+  {t:"In how many distinct ways can the letters of APPLE be arranged?",o:["120","60","24","240"],a:1,s:"5!/2! = 60 (P repeats twice)."},
+  {t:"Average of 5 numbers is 27. Remove one and it becomes 25. The removed number?",o:["25","30","35","40"],a:2,s:"135 − 100 = 35."},
+  {t:"CI on ₹10,000 at 10% p.a. for 2 years, compounded annually?",o:["₹2,000","₹2,100","₹2,200","₹2,050"],a:1,s:"Effective 2-yr rate 10+10+1 = 21% → ₹2,100."},
+  {t:"Simple interest on ₹8,000 at 6% for 3 years?",o:["₹1,200","₹1,440","₹1,500","₹1,800"],a:1,s:"SI = 8000×6×3/100 = ₹1,440."},
+  {t:"Two numbers are in ratio 3:4 and sum to 84. The larger number?",o:["36","42","48","56"],a:2,s:"Parts 36 & 48 → larger = 48."},
+  {t:"40% of 250 = ?",o:["80","100","120","150"],a:1,s:"0.4×250 = 100."},
+  {t:"A car covers a distance in 4 h at 60 km/h. At 80 km/h it takes?",o:["2.5 h","3 h","3.5 h","4 h"],a:1,s:"Distance 240 km; 240/80 = 3 h."},
+  {t:"Cost ₹200, sold ₹250. Profit %?",o:["20%","25%","30%","50%"],a:1,s:"50/200×100 = 25%."},
+  {t:"Equal distances at 60 km/h and 40 km/h. Average speed?",o:["48 km/h","50 km/h","52 km/h","45 km/h"],a:0,s:"2×60×40/(60+40) = 48 km/h."},
+  {t:"Father is 3× son's age; in 12 years he'll be 2×. Son's age now?",o:["10","12","14","15"],a:1,s:"3x+12 = 2(x+12) → x = 12."},
+  {t:"100 increased by 20% then decreased by 20% =?",o:["100","96","98","104"],a:1,s:"120 then −20% = 96."},
+  {t:"LCM of 12, 15 and 20?",o:["30","60","120","180"],a:1,s:"LCM = 60."},
+  {t:"3/5 of 200 = ?",o:["100","120","150","160"],a:1,s:"0.6×200 = 120."},
+  {t:"Difference between CI and SI for 2 years at 10% on ₹5,000?",o:["₹50","₹100","₹25","₹75"],a:0,s:"P(r/100)² = 5000×0.01 = ₹50."},
+  {t:"Boat speed in still water 10 km/h, stream 2 km/h. Downstream speed?",o:["8","10","12","14"],a:2,s:"10+2 = 12 km/h."},
+  {t:"Marked price ₹800 with 25% discount. Selling price?",o:["₹550","₹600","₹640","₹700"],a:1,s:"800×0.75 = ₹600."},
+  {t:"10 men finish a job in 6 days. How many men to finish in 3 days?",o:["15","18","20","30"],a:2,s:"10×6 = 60 man-days; 60/3 = 20 men."}
+ ],
+ Logical:[
+  {t:"A woman says of a man's photo: \"His mother is the only daughter of my mother.\" She is his…",o:["Sister","Aunt","Mother","Grandmother"],a:2,s:"'Only daughter of my mother' = the woman → she is his mother."},
+  {t:"If CAT = 24 and DOG = 26 (sum of letter positions), then COW = ?",o:["38","41","43","45"],a:1,s:"C3 + O15 + W23 = 41."},
+  {t:"Find the next term: 2, 6, 12, 20, 30, ?",o:["36","40","42","44"],a:2,s:"Differences 4,6,8,10 → +12 = 42 (n²+n)."},
+  {t:"All pens are books. Some books are pencils. Conclusions: I. Some books are pens. II. Some pencils are pens.",o:["Only I follows","Only II follows","Both follow","Neither follows"],a:0,s:"I follows by conversion; II not guaranteed."},
+  {t:"Walk 5 km N, turn right 3 km, turn right 5 km. Distance & direction from start?",o:["3 km East","3 km West","5 km North","8 km East"],a:0,s:"N/S legs cancel → 3 km East."},
+  {t:"A,B,C,D,E in a row. A extreme left, C middle, B right of C, E not next to A. Extreme right?",o:["B","D","E","Cannot be determined"],a:2,s:"1=A,3=C,4=B,E≠2 → E=5. Extreme right = E."},
+  {t:"Odd one out: 8, 27, 64, 100, 125",o:["27","64","100","125"],a:2,s:"All others are perfect cubes; 100 is not."},
+  {t:"Find the next term: 3, 6, 11, 18, 27, ?",o:["36","38","40","42"],a:1,s:"Differences 3,5,7,9 → +11 = 38."},
+  {t:"If A=1, B=2 …, then the sum of letters in 'BAD' is?",o:["6","7","8","9"],a:1,s:"B2 + A1 + D4 = 7."},
+  {t:"Ram's father is Shyam's son. Shyam is Ram's…",o:["Father","Grandfather","Uncle","Brother"],a:1,s:"Ram's father is Shyam's son → Shyam is Ram's grandfather."},
+  {t:"Odd one out: 3, 5, 7, 9, 11",o:["5","7","9","11"],a:2,s:"All others are prime; 9 is not."},
+  {t:"Complete the series: A, C, E, G, ?",o:["H","I","J","K"],a:1,s:"Skip one letter each time → I."},
+  {t:"Number analogy: 2 : 8 :: 3 : ?",o:["9","18","27","24"],a:2,s:"n : n³ → 3³ = 27."},
+  {t:"Angle between the hands of a clock at 3:00?",o:["60°","90°","120°","180°"],a:1,s:"3 hours × 30° = 90°."},
+  {t:"In a row of 40, Ravi is 12th from left. His position from right?",o:["28th","29th","30th","31st"],a:1,s:"40 − 12 + 1 = 29th."},
+  {t:"If CAT → DBU (each letter +1), then DOG → ?",o:["EPH","EPG","FPH","EQH"],a:0,s:"D→E, O→P, G→H = EPH."},
+  {t:"Odd one out: Dog, Cat, Lion, Table",o:["Dog","Cat","Lion","Table"],a:3,s:"Table is not an animal."},
+  {t:"Complete the series: 1, 4, 9, 16, 25, ?",o:["30","36","49","40"],a:1,s:"Squares → 6² = 36."}
+ ],
+ Verbal:[
+  {t:"Choose the word closest in meaning to CANDID:",o:["Secretive","Frank","Rude","Clever"],a:1,s:"Candid = open, honest → Frank."},
+  {t:"Choose the word most OPPOSITE to OBSOLETE:",o:["Ancient","Worn","Modern","Rare"],a:2,s:"Obsolete = outdated → Modern."},
+  {t:"Identify the correct sentence:",o:["Neither of the boys were present.","Neither of the boys was present.","Neither of the boys have been present.","Neither of the boys are present."],a:1,s:"'Neither of + plural' takes a singular verb."},
+  {t:"Fill in the blank: He is averse ___ hard work.",o:["with","of","to","for"],a:2,s:"'Averse to' is the fixed pair."},
+  {t:"The idiom 'to bite the dust' means:",o:["To eat quickly","To fail or be defeated","To act humbly","To work hard"],a:1,s:"= to fail, be defeated, or die."},
+  {t:"Choose the synonym of ABUNDANT:",o:["Scarce","Plentiful","Empty","Rare"],a:1,s:"Abundant = plentiful."},
+  {t:"Choose the antonym of BENEVOLENT:",o:["Kind","Generous","Cruel","Gentle"],a:2,s:"Benevolent = kind → opposite Cruel."},
+  {t:"Choose the correctly spelled word:",o:["Accomodate","Accommodate","Acommodate","Accommadate"],a:1,s:"Two c's, two m's: Accommodate."},
+  {t:"One word for 'a person who eats everything':",o:["Herbivore","Carnivore","Omnivore","Gourmet"],a:2,s:"Omnivore."},
+  {t:"Fill in the blank: She has worked here ___ 2015.",o:["for","since","from","by"],a:1,s:"'Since' for a point in time."},
+  {t:"The idiom 'once in a blue moon' means:",o:["Frequently","Rarely","Never","Suddenly"],a:1,s:"= very rarely."},
+  {t:"Choose the synonym of METICULOUS:",o:["Careless","Careful","Lazy","Quick"],a:1,s:"Meticulous = very careful."},
+  {t:"Choose the antonym of TRANSPARENT:",o:["Clear","Opaque","Bright","Thin"],a:1,s:"Opposite of transparent = Opaque."},
+  {t:"Identify the correct sentence:",o:["Each of the students have a book.","Each of the students has a book.","Each of the students are having a book.","Each of the students have got a book."],a:1,s:"'Each' is singular → has."},
+  {t:"Fill in the blank: He is good ___ mathematics.",o:["in","at","on","with"],a:1,s:"'Good at' a subject/skill."},
+  {t:"The idiom 'to let the cat out of the bag' means:",o:["To buy a pet","To reveal a secret","To make noise","To escape"],a:1,s:"= to reveal a secret."}
+ ],
+ GK:[
+  {t:"Who is widely regarded as the 'Father of Modern Marketing'?",o:["Peter Drucker","Philip Kotler","Michael Porter","Seth Godin"],a:1,s:"Philip Kotler — author of 'Marketing Management'."},
+  {t:"UPI, India's real-time payment system, is operated by:",o:["RBI directly","SBI","NPCI","SEBI"],a:2,s:"NPCI runs UPI; RBI regulates it."},
+  {t:"'Just Do It' is the tagline of which brand?",o:["Adidas","Puma","Reebok","Nike"],a:3,s:"Nike (1988, Wieden+Kennedy)."},
+  {t:"The brand 'Amul' is owned by which organisation?",o:["Mother Dairy","GCMMF","ITC Ltd","Britannia"],a:1,s:"Gujarat Cooperative Milk Marketing Federation."},
+  {t:"Google's parent company, formed in 2015, is:",o:["Alphabet Inc.","Meta Platforms","GoogleX","Nest Holdings"],a:0,s:"Alphabet Inc."},
+  {t:"'Think Different' was the tagline of which company?",o:["Samsung","Apple","IBM","Sony"],a:1,s:"Apple's 1997 campaign."},
+  {t:"Which is NOT one of the classic 4 Ps of marketing?",o:["Product","Price","People","Promotion"],a:2,s:"The 4 Ps are Product, Price, Place, Promotion."},
+  {t:"SWOT analysis stands for:",o:["Strengths, Weaknesses, Opportunities, Threats","Sales, Work, Output, Time","Strategy, Work, Options, Tactics","Strengths, Wants, Options, Threats"],a:0,s:"Strengths, Weaknesses, Opportunities, Threats."},
+  {t:"In markets, a 'bull market' refers to:",o:["Falling prices","Rising prices","Stable prices","A closed market"],a:1,s:"Bull = rising; Bear = falling."},
+  {t:"Which company owns Instagram and WhatsApp?",o:["Google","Meta","Twitter","ByteDance"],a:1,s:"Meta Platforms."},
+  {t:"The BCG Matrix categories are Stars, Cash Cows, Question Marks and:",o:["Cats","Dogs","Lions","Bears"],a:1,s:"Stars, Cash Cows, Question Marks, Dogs."},
+  {t:"GDP stands for:",o:["Gross Domestic Product","General Domestic Price","Gross Demand Product","Global Domestic Product"],a:0,s:"Gross Domestic Product."},
+  {t:"The regulator of the securities market in India is:",o:["RBI","SEBI","IRDAI","TRAI"],a:1,s:"SEBI."},
+  {t:"The Tata Group's flagship IT company is:",o:["Infosys","Wipro","TCS","HCL"],a:2,s:"Tata Consultancy Services (TCS)."},
+  {t:"A startup is called a 'unicorn' when valued over:",o:["$100 million","$500 million","$1 billion","$10 billion"],a:2,s:"Over $1 billion."},
+  {t:"CRM stands for:",o:["Customer Relationship Management","Customer Retention Model","Client Revenue Management","Customer Response Metric"],a:0,s:"Customer Relationship Management."},
+  {t:"Which is an example of penetration pricing?",o:["A high launch price","A low launch price to grab share","Premium pricing","Fixed lifetime pricing"],a:1,s:"Low launch price to win share fast."},
+  {t:"'IPO' stands for:",o:["Initial Private Offering","Initial Public Offering","International Purchase Order","Investor Payment Option"],a:1,s:"Initial Public Offering."},
+  {t:"The founder of Reliance Industries was:",o:["Ratan Tata","Dhirubhai Ambani","Azim Premji","N. R. Narayana Murthy"],a:1,s:"Dhirubhai Ambani."},
+  {t:"'B2B' means:",o:["Business to Business","Brand to Buyer","Buyer to Business","Business to Bank"],a:0,s:"Business to Business."}
+ ],
+ Marketing:[
+  {t:"The services marketing mix (7 Ps) adds People, Process and ___ to the classic 4 Ps.",o:["Place","Physical Evidence","Promotion","Packaging"],a:1,s:"Theory: Extended Services Marketing Mix (Booms & Bitner) = 4 Ps + People, Process, Physical Evidence."},
+  {t:"Which is NOT a dimension of the SERVQUAL (RATER) model?",o:["Reliability","Assurance","Profitability","Empathy"],a:2,s:"Theory: SERVQUAL (Parasuraman, Zeithaml & Berry) = Reliability, Assurance, Tangibles, Empathy, Responsiveness."},
+  {t:"Porter's three generic strategies are Cost Leadership, Differentiation and ___.",o:["Focus","Diversification","Integration","Penetration"],a:0,s:"Theory: Porter's Generic Strategies — Cost Leadership, Differentiation, Focus."},
+  {t:"Which is NOT one of Porter's Five Forces?",o:["Threat of new entrants","Bargaining power of buyers","Government regulation","Threat of substitutes"],a:2,s:"Theory: Porter's Five Forces = rivalry, new entrants, substitutes, buyer power, supplier power."},
+  {t:"The four unique characteristics of services are Intangibility, Inseparability, Perishability and ___.",o:["Variability (Heterogeneity)","Durability","Tangibility","Standardisation"],a:0,s:"Theory: Services are Intangible, Inseparable, Variable (Heterogeneous) and Perishable (I-I-V-P)."},
+  {t:"'Inseparability' of services means:",o:["they can be stored for later","production and consumption happen at the same time","they are always identical","they are physical goods"],a:1,s:"Theory: Services inseparability — produced and consumed simultaneously (the provider is part of the service)."},
+  {t:"A 'moment of truth' in services marketing is:",o:["the final bill","any customer touchpoint that shapes their perception","the ad campaign","the product launch"],a:1,s:"Theory: Moment of Truth (Jan Carlzon) — every interaction where the customer judges the service."},
+  {t:"The AIDA selling model stands for Attention, Interest, Desire and ___.",o:["Action","Analysis","Attitude","Adoption"],a:0,s:"Theory: AIDA hierarchy-of-effects — Attention → Interest → Desire → Action."},
+  {t:"In the Ansoff Matrix, selling existing products to new markets is:",o:["Market penetration","Market development","Product development","Diversification"],a:1,s:"Theory: Ansoff Matrix — existing product + new market = Market Development."},
+  {t:"In the BCG Matrix, a high market-share, low-growth product is a:",o:["Star","Cash Cow","Question Mark","Dog"],a:1,s:"Theory: BCG Growth-Share Matrix — high share + low growth = Cash Cow."},
+  {t:"A SWOT 'Opportunity' is a factor that is:",o:["internal and positive","external and positive","internal and negative","external and negative"],a:1,s:"Theory: SWOT — Opportunities are external & positive; Strengths are internal & positive."},
+  {t:"The Pareto (80/20) principle in sales suggests:",o:["80% of sales come from 20% of customers","all customers contribute equally","a 20% discount doubles sales","spend 80% of budget on ads"],a:0,s:"Theory: Pareto Principle — roughly 80% of revenue comes from ~20% of customers."},
+  {t:"'Blue Ocean Strategy' means:",o:["competing hard in a crowded market","creating new, uncontested market space","cutting prices to zero","copying the market leader"],a:1,s:"Theory: Blue Ocean Strategy (Kim & Mauborgne) — create uncontested market space instead of fighting rivals."},
+  {t:"Porter's Value Chain splits a firm's activities into primary and ___ activities.",o:["support","random","external","financial"],a:0,s:"Theory: Value Chain (Porter) = primary activities + support activities that create margin."},
+  {t:"The core aim of CRM (Customer Relationship Management) is to:",o:["maximise a single sale","build long-term loyalty and lifetime value","cut production cost","increase ad frequency"],a:1,s:"Theory: Relationship Marketing / CRM — nurture long-term relationships to grow Customer Lifetime Value."},
+  {t:"The services 'marketing triangle' links the company, its employees and the ___ through internal, external and interactive marketing.",o:["customers","suppliers","competitors","investors"],a:0,s:"Theory: Services Marketing Triangle — company↔employee (internal), company↔customer (external), employee↔customer (interactive)."},
+  {t:"'Relationship selling' focuses primarily on:",o:["one-time transactions","long-term trust and repeat business","aggressive discounting","cold calling volume"],a:1,s:"Theory: Relationship Selling — trust and lifetime value over one-off transactions."},
+  {t:"Perishability of services means:",o:["services can be inventoried","unused service capacity is lost forever","services never change","services are tangible"],a:1,s:"Theory: Perishability — an empty seat or idle hour can't be stored or resold; hence yield/demand management."}
+ ]
+};
+const CAT_ORDER=[["Quantitative",8],["Logical",7],["Verbal",5],["GK",5],["Marketing",5]];
+const N=30;
+/* Harder question bank — more of these get mixed in as the day/difficulty rises */
+const POOL_HARD={
+ Quantitative:[
+  {t:"A boat covers 24 km downstream in 2 h and returns in 3 h. Speed of the boat in still water?",o:["8 km/h","10 km/h","11 km/h","12 km/h"],a:1,s:"Down 12, Up 8 → boat = (12+8)/2 = 10 km/h."},
+  {t:"In what ratio must rice at ₹30/kg be mixed with rice at ₹40/kg to sell at ₹34/kg?",o:["2:3","3:2","1:1","4:3"],a:1,s:"Alligation: (40−34):(34−30) = 6:4 = 3:2."},
+  {t:"Pipe A fills a tank in 6 h and B in 4 h. Both open together, time to fill?",o:["2.4 h","2.5 h","3 h","5 h"],a:0,s:"1/6 + 1/4 = 5/12 → 12/5 = 2.4 h."},
+  {t:"A invests ₹5,000 and B ₹8,000. A profit of ₹2,600 is shared in the ratio of investment. B's share?",o:["₹1,000","₹1,600","₹1,300","₹2,000"],a:1,s:"Ratio 5:8 → B = 2600×8/13 = ₹1,600."},
+  {t:"A bag has 4 red and 6 blue balls. Two are drawn without replacement. P(both red)?",o:["1/15","2/15","1/5","3/20"],a:1,s:"(4/10)(3/9) = 12/90 = 2/15."},
+  {t:"The CI on ₹8,000 at 5% p.a. for 2 years is:",o:["₹800","₹820","₹840","₹1,025"],a:1,s:"8000×(1.05²−1) = 8000×0.1025 = ₹820."}
+ ],
+ Logical:[
+  {t:"Find the next term: 3, 7, 16, 35, ?",o:["70","72","74","78"],a:2,s:"×2 then +1,+2,+3,+4 → 35×2+4 = 74."},
+  {t:"Some cats are dogs. All dogs are pets. Conclusions: I. Some cats are pets. II. All pets are dogs.",o:["Only I follows","Only II follows","Both follow","Neither follows"],a:0,s:"Some cats are dogs + all dogs are pets → some cats are pets (I). II is invalid."},
+  {t:"Walk 10 m south, 6 m east, 10 m north, then 6 m east. How far from start?",o:["12 m East","6 m East","16 m","2 m"],a:0,s:"N/S cancel; 6+6 = 12 m East."},
+  {t:"If FLOWER is coded REWOLF, then GARDEN is coded:",o:["NEDRAG","NEDRGA","GNEDRA","NADREG"],a:0,s:"The word is simply reversed → NEDRAG."},
+  {t:"Number analogy: 7 : 56 :: 9 : ?",o:["72","81","90","99"],a:2,s:"n → n²+n → 9²+9 = 90."},
+  {t:"Pointing to a lady, Rahul says: 'She is the daughter of the only son of my grandfather.' The lady is Rahul's:",o:["Sister","Aunt","Cousin","Niece"],a:0,s:"Only son of grandfather = Rahul's father → his daughter = Rahul's sister."}
+ ],
+ Verbal:[
+  {t:"Choose the grammatically correct sentence:",o:["One of my friend is a doctor.","One of my friends is a doctor.","One of my friends are a doctor.","One of my friend are a doctor."],a:1,s:"'One of my friends' (plural noun) takes a singular verb → is."},
+  {t:"Choose the antonym of PARSIMONIOUS:",o:["Stingy","Generous","Careful","Poor"],a:1,s:"Parsimonious = stingy → opposite Generous."},
+  {t:"Choose the synonym of UBIQUITOUS:",o:["Rare","Omnipresent","Unique","Hidden"],a:1,s:"Ubiquitous = present everywhere → Omnipresent."},
+  {t:"The idiom 'to throw in the towel' means:",o:["to clean up","to give up","to challenge","to celebrate"],a:1,s:"= to admit defeat / give up."},
+  {t:"Fill in the blank: Hardly had he arrived ___ the meeting began.",o:["than","when","then","that"],a:1,s:"'Hardly … when' is the fixed correlative pair."},
+  {t:"One word for 'that which cannot be corrected':",o:["Illegible","Incorrigible","Invincible","Inevitable"],a:1,s:"Incorrigible = incapable of being corrected."}
+ ],
+ GK:[
+  {t:"'Nudge theory' in behavioural economics is associated with:",o:["Philip Kotler","Richard Thaler","Michael Porter","Peter Drucker"],a:1,s:"Richard Thaler — Nobel laureate, 'Nudge'."},
+  {t:"The 'Bottom of the Pyramid' business idea was popularised by:",o:["C. K. Prahalad","Philip Kotler","Michael Porter","Clayton Christensen"],a:0,s:"C. K. Prahalad — 'The Fortune at the Bottom of the Pyramid'."},
+  {t:"GST in India is a type of:",o:["direct tax","indirect tax","wealth tax","capital gains tax"],a:1,s:"GST is an indirect tax levied on goods and services."},
+  {t:"The 'Long Tail' concept in business refers to:",o:["selling a few blockbuster items","profiting from many niche items in small quantities","luxury pricing","mass production"],a:1,s:"Long Tail (Chris Anderson) — many niche products add up to big demand."},
+  {t:"EBITDA stands for Earnings Before Interest, Taxes, Depreciation and:",o:["Assets","Amortization","Allowances","Adjustments"],a:1,s:"…and Amortization — a proxy for operating profitability."},
+  {t:"'Disruptive innovation' is a theory associated with:",o:["Clayton Christensen","Philip Kotler","Michael Porter","W. Edwards Deming"],a:0,s:"Clayton Christensen — 'The Innovator's Dilemma'."}
+ ],
+ Marketing:[
+  {t:"The Gaps Model of Service Quality centres on the gap between customer expectations and their:",o:["perceptions","competitors","price","advertising"],a:0,s:"Theory: Gaps Model (Parasuraman) — the key gap is expected vs perceived service."},
+  {t:"In the BCG matrix, a 'Question Mark' has:",o:["high growth, low share","low growth, high share","high growth, high share","low growth, low share"],a:0,s:"Theory: BCG — Question Mark = high market growth, low market share."},
+  {t:"'Service blueprinting' is primarily used to:",o:["map the service process and customer touchpoints","set the price","design the logo","forecast sales"],a:0,s:"Theory: Service Blueprinting maps process steps, touchpoints and the line of visibility."},
+  {t:"According to diffusion of innovation, 'laggards' are best won with:",o:["novelty and hype","simplicity, reassurance and low risk","exclusivity","status appeals"],a:1,s:"Theory: Diffusion of Innovation — laggards adopt last; reduce their perceived risk."},
+  {t:"A 'loss leader' pricing strategy aims to:",o:["maximise margin on that item","attract customers who then buy profitable items","signal premium quality","limit competition"],a:1,s:"Theory: Loss-leader pricing — a low-priced draw funds profit on other purchases."},
+  {t:"'Guerrilla marketing' is best described as:",o:["big-budget TV advertising","low-cost, unconventional, high-impact tactics","celebrity endorsement","print advertising"],a:1,s:"Theory: Guerrilla Marketing — surprise, creativity and low spend for outsized attention."}
+ ]
+};
+/* seeded shuffle so each day's topics are mismatched and change daily */
+function _rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffledIdx(n, seed){ const a=[]; for(let i=0;i<n;i++) a.push(i); const r=_rng(seed); for(let i=n-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pickDaily(arr, count, seed){ if(!arr||!arr.length||count<=0) return []; const idx=shuffledIdx(arr.length, seed); return idx.slice(0, Math.min(count, arr.length)).map(i=>arr[i]); }
+function aptTier(day){ const hard=Math.min(4, Math.max(0, day-1)); const name=hard<=0?'Basic':hard<=2?'Intermediate':'Advanced'; return {name:name, hard:hard}; }
+function buildTest(day){
+  const tier=aptTier(day); let out=[]; let ci=0;
+  CAT_ORDER.forEach(([cat,count])=>{
+    ci++;
+    const hardAvail=(POOL_HARD[cat]||[]).length;
+    const hardN=Math.min(tier.hard, hardAvail, count-1);   // always keep at least 1 standard
+    const stdN=count-hardN;
+    pickDaily(POOL[cat], stdN, day*131+ci*17).forEach(q=>out.push(Object.assign({c:cat},q)));
+    pickDaily(POOL_HARD[cat], hardN, day*197+ci*29).forEach(q=>out.push(Object.assign({c:cat,hard:true},q)));
+  });
+  return out;
+}
+let Q=buildTest(1);
+
+let cur=0, answers=[], qTime=[], lastTick=null, totalStart=null, clockInt=null;
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(userKey('mbaPrepHistory'))||'[]'); }catch(e){ return []; } }
+function saveHist(h){ try{ localStorage.setItem(userKey('mbaPrepHistory'), JSON.stringify(h)); }catch(e){} }
+function show(id){
+  ['home','test','results','analytics','gdpi','learn'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function initHome(){
+  const u=getUser();
+  const wn=document.getElementById('welcomeName');
+  if(wn) wn.textContent='Welcome back, '+(u?u.name:'')+' 👋';
+  const h=loadHist();
+  document.getElementById('dayNum').textContent=h.length+1;
+  document.getElementById('homeStatus').textContent = h.length
+    ? `You've completed ${h.length} test day${h.length>1?'s':''}. Last score: ${h[h.length-1].score}/30.`
+    : "Day 1 awaits — set your baseline today.";
+}
+/* ---------- pre-test LEARN: bite-size TRICKS, a fresh set each day ---------- */
+const LEARN=[
+ {cat:"Quantitative", cls:"quant", tips:[
+   "<b>Percentage:</b> 'x% of y' = x×y/100. Raise by r% → ×(1+r/100); cut by r% → ×(1−r/100).",
+   "<b>Profit/Loss:</b> Profit% = (SP−CP)/CP ×100. Sold at r% profit → CP = SP ÷ (1+r/100).",
+   "<b>Speed:</b> Speed = Distance ÷ Time. m/s → km/h ×18/5; km/h → m/s ×5/18.",
+   "<b>Time &amp; Work:</b> A in a days, B in b days → together ab/(a+b) days.",
+   "<b>Averages:</b> Average = total ÷ count. Adding/removing a value shifts it — back-solve.",
+   "<b>CI trick (2 yrs at r%):</b> effective rate = 2r + r²/100 (10% → 21%).",
+   "<b>Consumption trick:</b> price up r% → cut use by r/(100+r) ×100 to keep spend flat.",
+   "<b>Successive %:</b> a% then b% together = a + b + ab/100.",
+   "<b>Ratio:</b> parts of a sum — split the total by the ratio parts, then scale.",
+   "<b>Averages of speeds (equal distance):</b> use 2xy/(x+y), never the plain average."
+ ]},
+ {cat:"Logical Reasoning", cls:"logic", tips:[
+   "<b>Number series:</b> check first differences — then the differences of those differences.",
+   "<b>Coding:</b> map A=1 … Z=26, then apply the shift the puzzle uses.",
+   "<b>Directions:</b> always draw it. North up; 'turn right' = clockwise.",
+   "<b>Blood relations:</b> replace each clue with 'me/my' and work outward one step at a time.",
+   "<b>Seating:</b> sketch the row/circle and fix the most certain clue first.",
+   "<b>Syllogisms:</b> only a conclusion that MUST be true 'follows' — beware 'some' vs 'all'.",
+   "<b>Odd-one-out:</b> test for primes, perfect squares/cubes, or category before giving up.",
+   "<b>Ranking:</b> position from right = (total − position from left + 1)."
+ ]},
+ {cat:"Verbal Ability", cls:"verbal", tips:[
+   "<b>Word roots</b> unlock synonyms &amp; antonyms fast — learn a few common roots weekly.",
+   "<b>Singular verbs:</b> 'Neither / Each / Every / One of' all take a <b>singular</b> verb.",
+   "<b>Fixed prepositions:</b> averse TO, good AT, married TO, capable OF, comply WITH.",
+   "<b>Idioms:</b> keep a list — test-makers reuse the common ones ('bite the dust', 'blue moon').",
+   "<b>Since vs For:</b> 'since' a point in time (2015); 'for' a duration (3 years).",
+   "<b>Spelling:</b> watch the double letters — accommodate, occurrence, embarrass."
+ ]},
+ {cat:"Business &amp; Marketing GK", cls:"gk", tips:[
+   "<b>4 Ps:</b> Product, Price, Place, Promotion. <b>STP:</b> Segmentation, Targeting, Positioning.",
+   "<b>SWOT:</b> Strengths &amp; Weaknesses (internal); Opportunities &amp; Threats (external).",
+   "<b>Regulators:</b> RBI (banking), SEBI (securities), IRDAI (insurance), TRAI (telecom).",
+   "<b>Brand ↔ owner &amp; taglines:</b> quick, high-frequency marks — revise a few daily.",
+   "<b>Acronyms:</b> IPO, GDP, CRM, UPI/NPCI — know the full form and who runs it."
+ ]},
+ {cat:"Marketing &amp; Strategy", cls:"market", tips:[
+   "<b>Services = 7 Ps:</b> the 4 Ps + People, Process, Physical Evidence (Booms &amp; Bitner).",
+   "<b>Service traits (I-I-V-P):</b> Intangibility, Inseparability, Variability, Perishability.",
+   "<b>SERVQUAL (RATER):</b> Reliability, Assurance, Tangibles, Empathy, Responsiveness.",
+   "<b>Porter:</b> 3 generic strategies (Cost, Differentiation, Focus); 5 Forces; Value Chain.",
+   "<b>Ansoff:</b> Penetration, Market Development, Product Development, Diversification (low→high risk).",
+   "<b>BCG:</b> Stars, Cash Cows, Question Marks, Dogs (share × growth).",
+   "<b>AIDA:</b> Attention → Interest → Desire → Action. <b>Pareto:</b> 80% sales from 20% customers."
+ ]}
+];
+function renderLearn(){
+  const day=Math.floor(Date.now()/86400000);
+  const body=LEARN.map(sec=>{
+    const t=sec.tips, per=Math.min(3,t.length), start=(day*per)%t.length, todays=[];
+    for(let i=0;i<per;i++) todays.push(t[(start+i)%t.length]);
+    return `<div class="card"><span class="tag ${sec.cls}">${sec.cat}</span>
+      <ul class="instr" style="color:var(--text);">${todays.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  }).join('');
+  logReading('learn', LEARN.map(s=>s.cat.replace(/&amp;/g,'&')));
+  document.getElementById('learnBody').innerHTML=`
+    <div class="card center">
+      <h2>📚 Learn the Tricks</h2>
+      <p class="sub" style="margin-top:6px;">Bite-size shortcuts — a fresh set surfaces each day. Skim today's, then take the test while they're sharp.</p>
+    </div>
+    ${body}
+    <div class="card center">
+      <button class="btn" onclick="startTest()">▶ I'm ready — Start Today's Test</button>
+    </div>`;
+}
+
+function startTest(){
+  const d=prepDay();                 // calendar day → topics change & difficulty rises every day
+  Q=buildTest(d);
+  const tier=aptTier(d);
+  const chip=document.getElementById('diffChip'); if(chip) chip.textContent='📈 '+tier.name+' · Day '+d;
+  cur=0; answers=Array(N).fill(null); qTime=Array(N).fill(0);
+  totalStart=Date.now(); lastTick=Date.now();
+  clearInterval(clockInt);
+  clockInt=setInterval(()=>{
+    const s=Math.floor((Date.now()-totalStart)/1000);
+    document.getElementById('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+":"+String(s%60).padStart(2,'0');
+  },500);
+  show('test'); render();
+}
+function stopTest(){
+  if(confirm("Stop the test and return home? This attempt will NOT be saved.")){
+    clearInterval(clockInt); initHome(); show('home');
+  }
+}
+function accumulate(){ if(lastTick!==null){ qTime[cur]+=(Date.now()-lastTick)/1000; lastTick=Date.now(); } }
+function tagClass(c){ return c==="Quantitative"?"quant":c==="Logical"?"logic":c==="Verbal"?"verbal":c==="Marketing"?"market":"gk"; }
+function catLabel(c){ return c==="GK"?"Business & Marketing GK":c==="Marketing"?"Marketing & Strategy":c; }
+function render(){
+  const q=Q[cur];
+  let h=`<span class="tag ${tagClass(q.c)}">${catLabel(q.c)}</span>${q.hard?' <span class="tag" style="background:rgba(220,38,38,.12);color:#dc2626;">⬆ Harder</span>':''}
+    <div class="qtext"><b>Q${cur+1}.</b> ${q.t}</div>`;
+  q.o.forEach((o,i)=>{ h+=`<button class="opt ${answers[cur]===i?'sel':''}" onclick="pick(${i})"><b>${'ABCD'[i]}</b>${o}</button>`; });
+  document.getElementById('qcard').innerHTML=h;
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').disabled=cur===N-1;
+  let d="";
+  for(let i=0;i<N;i++) d+=`<div class="dot ${answers[i]!==null?'answered':''} ${i===cur?'current':''}" onclick="jump(${i})">${i+1}</div>`;
+  document.getElementById('dots').innerHTML=d;
+  document.getElementById('count').textContent=answers.filter(a=>a!==null).length;
+}
+function pick(i){ answers[cur]=i; render(); }
+function go(d){ accumulate(); cur=Math.min(N-1,Math.max(0,cur+d)); render(); }
+function jump(i){ accumulate(); cur=i; render(); }
+function confirmSubmit(){
+  const un=answers.filter(a=>a===null).length;
+  if(un>0 && !confirm(un+" question(s) unanswered. Submit anyway?")) return;
+  submit();
+}
+function fmt(s){ return s>=60 ? Math.floor(s/60)+"m "+Math.round(s%60)+"s" : Math.round(s)+"s"; }
+function submit(){
+  accumulate(); clearInterval(clockInt);
+  const total=(Date.now()-totalStart)/1000;
+  let score=0, cat={Quantitative:[0,8],Logical:[0,7],Verbal:[0,5],GK:[0,5],Marketing:[0,5]};
+  let catT={Quantitative:0,Logical:0,Verbal:0,GK:0,Marketing:0};
+  let rightT=[], wrongT=[];
+  Q.forEach((q,i)=>{
+    catT[q.c]+=qTime[i];
+    if(answers[i]===q.a){ score++; cat[q.c][0]++; }
+    if(answers[i]!==null){ (answers[i]===q.a?rightT:wrongT).push(qTime[i]); }
+  });
+  const avg=total/N;
+  const pace = avg>105 ? '<span class="warn">⚠ Lagging — target ~90 sec/question. Drill mental math daily.</span>'
+             : avg<40 ? '<span class="warn">⚠ Possibly rushing — under 40 sec/question invites careless errors.</span>'
+             : '<span class="ok">✔ Good pacing — right in the placement sweet spot.</span>';
+  let rows="";
+  Q.forEach((q,i)=>{
+    const ya=answers[i]===null?"—":'ABCD'[answers[i]];
+    const ok=answers[i]===q.a, slow=qTime[i]>120;
+    rows+=`<tr><td>Q${i+1}</td><td>${q.c}</td><td>${ya}</td><td>${'ABCD'[q.a]}</td>
+      <td class="${ok?'ok':'bad'}">${ok?'✔':'✘ '+(answers[i]===null?'Skipped':'Wrong')}</td>
+      <td class="${slow?'warn':''}">${fmt(qTime[i])}${slow?' ⚠':''}</td></tr>`;
+  });
+  const catRec={
+    Quantitative:"Drill this sum-type daily and lock in the one-line shortcut so it becomes reflex.",
+    Logical:"Redraw the setup on paper; do 5 of this pattern-type to make it automatic.",
+    Verbal:"Note the rule/word in a vocab diary and use it in a sentence today.",
+    GK:"Add this fact to your GK sheet and revise it weekly — business GK compounds.",
+    Marketing:"Learn the named framework itself (not just the answer) — examiners test whether you can apply it."
+  };
+  let sols="";
+  Q.forEach((q,i)=>{
+    const ok=answers[i]===q.a, skipped=answers[i]===null, slow=qTime[i]>120;
+    const status=ok?'<span class="ok">✔ Correct</span>':skipped?'<span class="warn">— Skipped</span>':'<span class="bad">✘ Wrong</span>';
+    let rec = skipped ? "Attempt everything — eliminate options and make an educated guess. A blank is a guaranteed zero."
+      : !ok ? ("Focus here → "+catRec[q.c])
+      : slow ? ("Right, but slow ("+fmt(qTime[i])+"). Memorise the shortcut to buy time for tougher questions.")
+      : "Correct and quick — exactly the pace you want. Keep it up.";
+    sols+=`<div class="sol"><div class="qn">Q${i+1} · ${catLabel(q.c)} · ${status}</div>
+      <div style="margin:2px 0 4px;">${q.t}</div>
+      <div style="color:var(--muted);">Correct answer: ${'ABCD'[q.a]}) ${q.o[q.a]} — ${q.s}</div>
+      <div style="margin-top:4px;"><b>Recommendation:</b> ${rec}</div></div>`;
+  });
+  const hist=loadHist(); const day=hist.length+1;
+  hist.push({day, date:new Date().toLocaleDateString(), score,
+    q:cat.Quantitative[0], l:cat.Logical[0], v:cat.Verbal[0], g:cat.GK[0], mk:cat.Marketing[0], sec:Math.round(total),
+    qt:Math.round(catT.Quantitative), lt:Math.round(catT.Logical), vt:Math.round(catT.Verbal), gt:Math.round(catT.GK), mt:Math.round(catT.Marketing)});
+  saveHist(hist);
+  const verdict = score>=25?"Outstanding — product-company territory!":score>=19?"Solid — cutoffs are within reach. Push the weakest category tomorrow.":score>=13?"Decent base. Revise categories under 60%.":"Day "+day+" logged. Consistency beats intensity — show up tomorrow.";
+  // quick this-test insight on time pressure
+  const rAvg=rightT.length?rightT.reduce((a,b)=>a+b,0)/rightT.length:0;
+  const wAvg=wrongT.length?wrongT.reduce((a,b)=>a+b,0)/wrongT.length:0;
+  let pressureLine='';
+  if(wrongT.length>=3 && wAvg>rAvg*1.3) pressureLine=`<div class="insight">⏱ You spent longer on the ones you got <b>wrong</b> (avg ${fmt(wAvg)}) than the ones you got right (avg ${fmt(rAvg)}) — a sign of second-guessing under pressure. Practise recognising the method fast, then commit.</div>`;
+  const r=document.getElementById('results');
+  r.innerHTML=`
+   <div class="home-link"><button class="btn ghost" onclick="location.hash='aptitude'; applyHash();">🏠 Home</button>
+     <button class="btn ghost" onclick="location.hash='history'; applyHash();">📈 Analytics</button></div>
+   <div class="card center">
+     <div class="score-big">${score}/30</div>
+     <div style="color:var(--muted); margin-top:4px;">Day ${day} · ${new Date().toLocaleDateString()} · Saved on this device ✔</div>
+     <p style="margin-top:12px;">${verdict}</p>
+   </div>
+   ${pressureLine? '<div class="card">'+pressureLine+'</div>':''}
+   <div class="card">
+     <h3>⏱ Time Analysis</h3>
+     <div class="statgrid">
+       <div class="stat"><div class="v">${fmt(total)}</div><div class="l">Total Time</div></div>
+       <div class="stat"><div class="v">${fmt(avg)}</div><div class="l">Avg / Question</div></div>
+       <div class="stat"><div class="v">${Math.round(score/30*100)}%</div><div class="l">Accuracy</div></div>
+     </div>
+     <p>${pace}</p>
+   </div>
+   <div class="card">
+     <h3>📊 Category Breakdown</h3>
+     <div class="statgrid">
+       ${Object.entries(cat).map(([k,v])=>`<div class="stat"><div class="v ${v[0]/v[1]>=0.7?'ok':'bad'}">${v[0]}/${v[1]}</div><div class="l">${k==="GK"?"Business GK":k==="Marketing"?"Mktg & Strategy":k}</div></div>`).join('')}
+     </div>
+   </div>
+   <div class="card">
+     <h3>🗝 Answer Key</h3>
+     <div style="overflow-x:auto;"><table>
+       <tr><th>Q#</th><th>Category</th><th>Your Ans</th><th>Correct</th><th>Status</th><th>Time</th></tr>${rows}
+     </table></div>
+   </div>
+   <div class="card">
+     <h3>🧭 Every Question — solution &amp; recommendation</h3>
+     <div style="margin-top:12px;">${sols}</div>
+   </div>`;
+  show('results');
+}
+
+/* ---------- actionable analytics ---------- */
+function computeInsights(h){
+  const cats=[['Quant','q','qt',8],['Logical','l','lt',7],['Verbal','v','vt',5],['Biz GK','g','gt',5],['Mktg & Strategy','mk','mt',5]];
+  const agg=cats.map(([name,ck,tk,mx])=>{
+    const corr=h.reduce((a,x)=>a+(x[ck]||0),0);
+    const tot=h.length*mx;
+    const time=h.reduce((a,x)=>a+(x[tk]||0),0);
+    return {name, acc:tot?corr/tot:0, tpq:tot?time/tot:0, mx};
+  });
+  const totQ=agg.reduce((a,c)=>a+c.mx,0);
+  const overallTpq=agg.reduce((a,c)=>a+c.tpq*c.mx,0)/(totQ||1);
+  const out=[];
+  agg.slice().sort((a,b)=>a.acc-b.acc).forEach(c=>{
+    if(out.length>=3) return;
+    if(c.acc<0.6 && c.tpq>overallTpq*1.15)
+      out.push(`⏱ Your <b>${c.name}</b> accuracy (${Math.round(c.acc*100)}%) drops while you spend longer than your average (${Math.round(c.tpq)}s vs ${Math.round(overallTpq)}s/q) — this section slips under time pressure. Drill it for speed.`);
+    else if(c.acc<0.6)
+      out.push(`🎯 <b>${c.name}</b> is your weakest at ${Math.round(c.acc*100)}% — make it the top revision priority this week.`);
+    else if(c.tpq>overallTpq*1.35)
+      out.push(`🐢 You're accurate in <b>${c.name}</b> but slow (${Math.round(c.tpq)}s/q) — learn shortcuts to free up time for tougher sections.`);
+  });
+  if(h.length>=3){
+    const last3=h.slice(-3).map(x=>x.score);
+    if(last3[2]>last3[0]) out.push(`📈 Your last 3 scores are trending up (${last3.join(' → ')}). Keep the routine identical — it's working.`);
+    else if(last3[2]<last3[0]) out.push(`📉 Scores dipped over your last 3 tests (${last3.join(' → ')}). Check whether you're rushing — revisit the ⏱ time notes.`);
+  }
+  if(!out.length) out.push(`✅ Balanced across all sections. Push for 25+ by shaving time on your slowest category.`);
+  return out.slice(0,3);
+}
+function renderAnalytics(){
+  const h=loadHist(); const el=document.getElementById('analyticsBody');
+  if(!h.length){ el.innerHTML='<div class="card center"><h3>📈 Analytics</h3><p class="sub" style="margin-top:8px;">No attempts yet. Complete a test to see your trends and get personalised advice here.</p></div>'; return; }
+  const best=Math.max(...h.map(x=>x.score));
+  const avgScore=(h.reduce((a,x)=>a+x.score,0)/h.length).toFixed(1);
+  const avgTime=Math.round(h.reduce((a,x)=>a+x.sec,0)/h.length);
+  const catAvg=['q','l','v','g','mk'].map(k=>h.reduce((a,x)=>a+(x[k]||0),0)/h.length);
+  const catMax=[8,7,5,5,5], catNames=['Quant','Logical','Verbal','Biz GK','Mktg'];
+  const weakest=catNames[catAvg.map((v,i)=>v/catMax[i]).indexOf(Math.min(...catAvg.map((v,i)=>v/catMax[i])))];
+  let trend="";
+  if(h.length>=2){ const d=h[h.length-1].score-h[h.length-2].score;
+    trend=d>0?`<span class="ok">▲ +${d} vs previous day</span>`:d<0?`<span class="bad">▼ ${d} vs previous day</span>`:'<span class="warn">— flat vs previous day</span>'; }
+  const insights=computeInsights(h).map(s=>`<div class="insight">${s}</div>`).join('');
+  let bars=h.slice(-14).map(x=>`
+    <div class="bar-row"><div class="lbl">Day ${x.day}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8,x.score/30*100)}%">${x.score}</div></div></div>`).join('');
+  let catBars=catNames.map((n,i)=>`
+    <div class="bar-row"><div class="lbl">${n}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8,catAvg[i]/catMax[i]*100)}%">${Math.round(catAvg[i]/catMax[i]*100)}%</div></div></div>`).join('');
+  let rows=h.map(x=>`<tr><td>Day ${x.day}</td><td>${x.date}</td><td><b>${x.score}/30</b></td><td>${x.q}/8</td><td>${x.l}/7</td><td>${x.v}/5</td><td>${x.g}/5</td><td>${(x.mk||0)}/5</td><td>${fmt(x.sec)}</td></tr>`).join('');
+  el.innerHTML=`
+   <div class="card">
+     <h3>🧠 Your Personalised Insights</h3>
+     <div style="margin-top:10px;">${insights}</div>
+   </div>
+   <div class="card">
+     <h3>📈 Progress Dashboard</h3>
+     <div class="statgrid">
+       <div class="stat"><div class="v">${h.length}</div><div class="l">Days Done</div></div>
+       <div class="stat"><div class="v">${best}/30</div><div class="l">Best Score</div></div>
+       <div class="stat"><div class="v">${avgScore}</div><div class="l">Avg Score</div></div>
+       <div class="stat"><div class="v">${fmt(avgTime)}</div><div class="l">Avg Test Time</div></div>
+     </div>
+     <p>${trend}${trend?' · ':''}Weakest area: <b class="warn">${weakest}</b>.</p>
+   </div>
+   <div class="card"><h3>Score Trend (last 14 days)</h3><div style="margin-top:12px;">${bars}</div></div>
+   <div class="card"><h3>Category Accuracy (all days)</h3><div style="margin-top:12px;">${catBars}</div></div>
+   <div class="card"><h3>Full History</h3>
+     <div style="overflow-x:auto;"><table>
+       <tr><th>Day</th><th>Date</th><th>Score</th><th>Quant</th><th>Logical</th><th>Verbal</th><th>GK</th><th>Mktg</th><th>Time</th></tr>${rows}
+     </table></div>
+     <button class="btn ghost" onclick="if(confirm('Erase ALL test history on this device?')){saveHist([]); renderAnalytics(); initHome();}">🗑 Reset History</button>
+   </div>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   AI MOCK GD & PI — scored 100% on-device (no API key, no server)
+   ══════════════════════════════════════════════════════ */
+const GD_TOPICS=[
+ "Is Artificial Intelligence a bigger job creator or job destroyer for India?",
+ "UPI going global — can India export its digital public infrastructure?",
+ "Startups vs. corporate jobs: what should a fresh MBA choose?",
+ "'Make in India' vs. 'Assemble in India' — are we truly manufacturing?",
+ "Sustainability and profit: can Indian businesses afford to be green?",
+ "Influencer marketing: the death of traditional advertising?",
+ "India as the world's 3rd largest economy — hype or inevitability?",
+ "Work from home is dead. Agree or disagree?",
+ "EV adoption in India: infrastructure problem or mindset problem?",
+ "Should social media platforms be regulated like publishers?",
+ "Rural markets are the next battleground for Indian FMCG. Discuss.",
+ "Ethics in advertising: dark patterns and surrogate ads in India."
+];
+const PI_SETS=[
+ ["Tell me about yourself in 90 seconds.","Why MBA, and why this specialisation?","A brand you admire and why — analyse its positioning.","Where do you see yourself in 5 years?"],
+ ["Walk me through your resume.","What's your biggest failure and what did it teach you?","Pitch any product to me in 60 seconds.","Why should we hire you over other candidates?"],
+ ["What business news did you read this week? Your take?","Describe a time you led a team under pressure.","Which Indian company's strategy impresses you most right now?","What are your salary expectations and why?"],
+ ["What differentiates marketing from sales?","Tell me about a conflict you resolved in a group.","If you were CEO of a struggling retail chain, what are your first 3 moves?","What's your Plan B if placements don't work out?"]
+];
+function weekIdx(){ return Math.floor(Date.now()/(7*24*3600*1000)); }
+function loadR(){ try{ return JSON.parse(localStorage.getItem(userKey('mbaGdPiRatings'))||'[]'); }catch(e){ return []; } }
+function saveR(r){ try{ localStorage.setItem(userKey('mbaGdPiRatings'), JSON.stringify(r)); }catch(e){} }
+
+let mock=null;
+
+/* ---------- PI question bank: typed questions + model-answer guides ---------- */
+const KIND_LABEL={intro:"Intro",concept:"Concept",critical:"Critical thinking",problem:"Problem solving",estimation:"Estimation / numbers",situational:"Situational",closing:"Closing",gd:"Group Discussion"};
+const PI_BANK={
+ intro:[
+  {q:"Tell me about yourself in 90 seconds.", guide:"Use Present → Past → Future: one line on who you are now, 2–3 achievements that prove your fit, then why this MBA/role. Tight and specific — no life story."},
+  {q:"Walk me through your resume.", guide:"Give a narrative thread (why each step led to the next), not a list. Highlight two signature accomplishments with numbers and connect them to the role."}
+ ],
+ concept:[
+  {q:"What is the difference between marketing and sales?", guide:"Marketing = identifying and creating demand (STP, 4Ps, brand, long-term); Sales = converting that demand into transactions (short-term, individual). Cite Kotler ('the aim is to make selling superfluous') and give one example."},
+  {q:"Pick a brand you admire and analyse its positioning.", guide:"Name the brand, its target segment, its point of difference vs rivals, and the one word it owns in the customer's mind (e.g. Volvo = safety). Tie it to STP and brand equity."},
+  {q:"What is a 'value proposition', and what is yours as a candidate?", guide:"Define it (the bundle of benefits you promise better than alternatives). Then state your own USP in one crisp line backed by proof."}
+ ],
+ critical:[
+  {q:"Is it ethical for brands to use scarcity and FOMO tactics? Argue both sides.", guide:"Balance it: FOR — urgency is legitimate when the scarcity is real; AGAINST — manipulative when false (dark patterns; ASCI/CCPA guidelines). End with a reasoned personal stand anchored on transparency."},
+  {q:"'AI will replace marketers.' Do you agree? Reason it out.", guide:"Avoid extremes. AI automates execution and analytics; humans own strategy, creativity and judgment. Conclude with augmentation-not-replacement and one concrete example."}
+ ],
+ problem:[
+  {q:"If you were CEO of a struggling retail chain, what are your first three moves?", guide:"Structure it: (1) diagnose with data — which stores/SKUs bleed cash; (2) stabilise — exit worst locations, renegotiate costs; (3) reposition — channel/D2C, sharpen customer value. Show a framework, not random ideas."},
+  {q:"A product's sales fell 20% last quarter. How would you find out why?", guide:"Segment the drop: internal (price, product, place, promotion, stockouts) vs external (competition, seasonality, macro). Use a structured 4Ps/PESTLE check and say which data you'd pull first."}
+ ],
+ estimation:[
+  {q:"Estimate how many cups of tea are sold in your city each day. Think aloud.", guide:"Guesstimate method: city population → % who drink tea → cups/person/day → adjust for outlets/visitors. State every assumption clearly — the structure matters more than the exact number."},
+  {q:"How many smartphones are sold in India in a year? Walk me through it.", guide:"Top-down: population → % who own phones → replacement cycle (~3 yrs) → annual sales. State assumptions and sanity-check the final figure."},
+  {q:"Estimate the annual market size for electric scooters in your state.", guide:"Funnel: population → households → % urban two-wheeler buyers → EV adoption % → new units/yr × price. Break it into a clear chain with stated assumptions."}
+ ],
+ situational:[
+  {q:"A teammate isn't contributing right before a major deadline. What do you do?", guide:"Think STAR: address it privately first, understand the cause, redistribute if needed, escalate only as a last resort. Show maturity and ownership, not blame."},
+  {q:"You spot an error in a report already sent to a client. Now what?", guide:"Own it fast: inform your manager, quantify the impact, send the corrected version, and add a check to prevent recurrence. Integrity over ego."},
+  {q:"You strongly disagree with your manager's decision. How do you handle it?", guide:"Disagree with data, privately; once it's decided, commit fully ('disagree and commit'). Respect the hierarchy without being a pushover."}
+ ],
+ closing:[
+  {q:"Why should we hire you over other candidates?", guide:"Pick 2–3 differentiators tied to the role, back each with proof, and close with genuine enthusiasm and fit. Confident, not arrogant."},
+  {q:"Where do you see yourself in 5 years, and what's your Plan B?", guide:"Show ambition aligned to the role/industry, a realistic path, and a Plan B that signals resilience — not that you're unsure of your choice."}
+ ]
+};
+/* difficulty rises a notch each day the student practises */
+const KIND_OUTCOME={
+ intro:"You frame who you are and why you fit in under 90 seconds.",
+ concept:"You define the concept correctly and apply it with one example.",
+ critical:"You weigh both sides and land a reasoned, balanced stand.",
+ problem:"You break the problem into a clear, logical framework — not random ideas.",
+ estimation:"You reach a defensible number by stating each assumption aloud.",
+ situational:"You show maturity and ownership using a STAR-style structure.",
+ closing:"You leave a confident, memorable reason to pick you.",
+ gd:"You add a structured, evidence-backed point while acknowledging the group."
+};
+const TIER_RIGOR={
+ Basic:"Aim for a clear, well-structured answer — at this level, structure alone scores well.",
+ Intermediate:"Now add one data point or real example, and keep it tight.",
+ Advanced:"Be crisp, quantify your claims, and defend against a likely counter-argument."
+};
+function prepStart(){ const k=userKey('mbaStart'); let v=localStorage.getItem(k); if(!v){ v=dateKey(); localStorage.setItem(k,v); } return v; }
+function prepDay(){ const start=new Date(prepStart()+'T00:00:00'); const days=Math.floor((Date.now()-start.getTime())/86400000); return Math.max(1, days+1); }
+function prepTier(d){ return d<=2?{name:'Basic',cls:'verbal'} : d<=5?{name:'Intermediate',cls:'logic'} : {name:'Advanced',cls:'market'}; }
+function buildPI(){
+  const idx=prepDay()-1;
+  const order=['intro','concept','critical','problem','estimation','situational','closing'];
+  return order.map(k=>{ const arr=PI_BANK[k]; const it=arr[idx%arr.length]; return {q:it.q, guide:it.guide, kind:k}; });
+}
+function buildGD(){
+  const idx=prepDay()-1; const topic=GD_TOPICS[idx%GD_TOPICS.length];
+  return [
+    {q:'GD TOPIC: "'+topic+'"\n\nGive your OPENING statement — define and frame the topic in 2–3 sentences.', kind:'gd', guide:'Strong opening: define the key term, frame the scope, and signal you\'ll weigh both sides. Enter early to claim airtime, stay calm and clear.'},
+    {q:'Make your strongest point IN FAVOUR of the motion — with a reason or real example.', kind:'gd', guide:'One clear claim + one reason + one data point or named example (a company, a number). Avoid vague generalities.'},
+    {q:'Now argue the OTHER SIDE — a counter-point or rebuttal, while acknowledging the group.', kind:'gd', guide:'Acknowledge a peer ("building on that…"), then add a genuine counter backed by evidence. This shows listening AND balance — what moderators reward.'},
+    {q:'Give your balanced CONCLUSION and the single key takeaway.', kind:'gd', guide:'Summarise both sides in a line each, then a measured stand. No new points at the end — leave one crisp, memorable takeaway.'}
+  ];
+}
+function warmup(type){
+  stopMedia();
+  const d=prepDay(), tier=prepTier(d);
+  let practice='';
+  if(type==='PI'){
+    practice=['concept','problem'].map(k=>{
+      const arr=PI_BANK[k]; const it=arr[d%arr.length];
+      return `<div class="gd-topic"><span class="tag ${tier.cls}">${KIND_LABEL[k]}</span>
+        <div style="margin:6px 0;">🗣️ Practice: ${it.q}</div>
+        <div style="color:var(--muted);">🎯 Expected outcome: ${KIND_OUTCOME[k]}</div></div>`;
+    }).join('');
+  } else {
+    const topic=GD_TOPICS[d%GD_TOPICS.length];
+    practice=`<div class="gd-topic"><span class="tag ${tier.cls}">Group Discussion</span>
+      <div style="margin:6px 0;">🗣️ Practice: In one or two lines, define and frame this topic — "${topic}".</div>
+      <div style="color:var(--muted);">🎯 Expected outcome: ${KIND_OUTCOME.gd}</div></div>`;
+  }
+  document.getElementById('gdpiBody').innerHTML=`
+    <div class="card center">
+      <h3>${type==='PI'?'🧑‍💼 PI':'🧑‍⚖️ GD'} Warm-up</h3>
+      <p class="sub" style="margin-top:6px;">Difficulty <b>${tier.name}</b> · Day ${d} — it steps up a little each day. Answer the practice question(s) below in your head first, then begin the graded mock.</p>
+    </div>
+    <div class="card">
+      <h3>Try these first</h3>
+      ${practice}
+      <div class="insight" style="margin-top:6px;">Today's rigor: ${TIER_RIGOR[tier.name]}</div>
+    </div>
+    <div class="card center" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn" onclick="startMock('${type}')">▶ Begin the graded ${type} mock</button>
+      <button class="btn ghost" onclick="renderGDPI()">← Back</button>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------- speech: AI speaks the question, you answer by voice ---------- */
+let recog=null, listening=false;
+function srSupported(){ return ('webkitSpeechRecognition' in window)||('SpeechRecognition' in window); }
+function speakText(text){
+  try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang='en-IN'; u.rate=1; speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speakCurrent(){ if(mock) speakText(mock.questions[mock.idx]); }
+function stopMedia(){ try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} stopListen(); }
+function updateMicBtn(){
+  const b=document.getElementById('micBtn');
+  if(b){ b.textContent=listening?'⏹ Stop answering':'🎤 Start answering'; b.classList.toggle('stop',listening); }
+  const s=document.getElementById('micState'); if(s) s.textContent=listening?'● Listening… speak now':'';
+}
+function toggleListen(){
+  if(listening){ stopListen(); return; }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ alert('Voice input needs Google Chrome or Microsoft Edge (page opened over https). You can type in the box instead.'); return; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  recog=new SR(); recog.lang='en-IN'; recog.interimResults=true; recog.continuous=true;
+  let base=(mock.answers[mock.idx]||'');
+  recog.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const tr=e.results[i][0].transcript;
+      if(e.results[i].isFinal) base+=(base&&!/\s$/.test(base)?' ':'')+tr; else interim+=tr;
+    }
+    mock.answers[mock.idx]=base.trim();
+    const box=document.getElementById('liveTranscript');
+    if(box) box.textContent=(base+' '+interim).trim()||'…';
+  };
+  recog.onerror=()=>{ listening=false; updateMicBtn(); };
+  recog.onend=()=>{ listening=false; updateMicBtn(); };
+  try{ recog.start(); listening=true; updateMicBtn(); }catch(e){}
+}
+function stopListen(){ if(recog){ try{recog.stop();}catch(e){} recog=null; } listening=false; updateMicBtn(); }
+
+function startMock(type){
+  stopMedia();
+  const items = type==='PI' ? buildPI() : buildGD();
+  const d=prepDay(), tier=prepTier(d);
+  mock={type:type, questions:items, answers:Array(items.length).fill(''), idx:0, day:d, tier:tier.name};
+  renderMock();
+}
+function renderMock(){
+  const m=mock, el=document.getElementById('gdpiBody');
+  const item=m.questions[m.idx], q=item.q, kind=item.kind||'';
+  const dots=m.questions.map((_,i)=>`<div class="dot ${(m.answers[i]||'').trim()?'answered':''} ${i===m.idx?'current':''}">${i+1}</div>`).join('');
+  const supported=srSupported();
+  el.innerHTML=`
+    <div class="card">
+      <div class="topbar">
+        <span class="tag ${m.type==='GD'?'logic':'verbal'}">${m.type==='GD'?'AI GD Mock':'AI PI Mock'} · Day ${m.day} · ${m.tier}${kind&&KIND_LABEL[kind]?' · '+KIND_LABEL[kind]:''}</span>
+        <div class="timer" style="font-size:.85rem;">Question ${m.idx+1} / ${m.questions.length}</div>
+      </div>
+      <div class="dots">${dots}</div>
+      <div class="gd-topic"><b style="color:var(--accent);">${m.type==='GD'?'🧑‍⚖️ Moderator:':'🧑‍💼 Interviewer:'}</b>
+        <div class="qtext" style="margin-top:8px; white-space:pre-line;">${q}</div>
+        <button class="btn ghost" style="margin-top:6px;" onclick="speakCurrent()">🔊 Hear it again</button></div>
+      <div class="center" style="margin:18px 0;">
+        <button class="btn" id="micBtn" onclick="toggleListen()">🎤 Start answering</button>
+        <div id="micState" style="color:var(--red); font-weight:700; margin-top:8px; min-height:18px;"></div>
+      </div>
+      <label style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">${supported?'Live transcript (what the AI heard)':'Voice not supported here — type your answer'}</label>
+      ${supported
+        ? `<div id="liveTranscript" style="background:var(--card2); border:1px solid #e2e8f5; border-radius:8px; padding:12px; min-height:80px; line-height:1.5; white-space:pre-wrap;">${(m.answers[m.idx]||'').trim()||'…'}</div>`
+        : `<textarea id="mockAns" style="min-height:110px;" oninput="mock.answers[mock.idx]=this.value;">${m.answers[m.idx]||''}</textarea>`}
+      <div class="nav">
+        <button class="btn ghost" onclick="mockNav(-1)" ${m.idx===0?'disabled':''}>← Previous</button>
+        ${m.idx<m.questions.length-1
+          ? '<button class="btn" onclick="mockNav(1)">Next question →</button>'
+          : '<button class="btn" onclick="finishMock()">Finish &amp; Get Marks ✔</button>'}
+      </div>
+      <div style="margin-top:12px;"><button class="btn stop" onclick="quitMock()">⏹ Quit</button></div>
+    </div>`;
+  speakText(q);
+}
+function saveMockCurrent(){ const t=document.getElementById('mockAns'); if(t&&mock) mock.answers[mock.idx]=t.value; }
+function mockNav(d){ stopMedia(); saveMockCurrent(); mock.idx=Math.min(mock.questions.length-1,Math.max(0,mock.idx+d)); renderMock(); }
+function quitMock(){ stopMedia(); if(confirm('Quit this mock round? Your answers won\'t be saved.')){ mock=null; renderGDPI(); } else { renderMock(); } }
+
+function clampScore(x){ return Math.max(2, Math.min(10, Math.round(x))); }
+function scoreAnswer(text, type){
+  const t=(text||'').trim();
+  const words=t?t.split(/\s+/):[];
+  const wc=words.length;
+  const lower=' '+t.toLowerCase().replace(/[^a-z0-9%. ]/g,' ')+' ';
+  const sentences=t.split(/[.!?]+/).filter(s=>s.trim().length>0);
+  const cnt=arr=>arr.reduce((a,w)=>a+(lower.split(w).length-1),0);
+  const fillers=cnt([' um ',' uh ',' like ',' basically ',' actually ',' you know ',' i mean ',' sort of ',' kind of ',' stuff ',' things ']);
+  const hedges=cnt([' maybe ',' i think ',' i guess ',' probably ',' not sure ',' perhaps ',' might ',' possibly ']);
+  const structure=cnt([' firstly ',' secondly ',' first ',' second ',' third ',' however ',' moreover ',' furthermore ',' therefore ',' in conclusion ',' to conclude ',' on the other hand ',' additionally ',' finally ',' because ',' for example ',' for instance ']);
+  const hasData=/\d/.test(t)||/ percent | crore | lakh | billion | million | market share /.test(lower);
+  const hasExample=/ for example | for instance | such as | like when | e g | example /.test(lower);
+  const assertive=cnt([' i believe ',' i am confident ',' clearly ',' definitely ',' strongly ',' i will ',' i can ']);
+  const leadGD=cnt([' i agree ',' building on ',' as mentioned ',' good point ',' to add ',' i would add ',' we should ',' as a group ',' listening ',' others ',' point about ']);
+  const leadPI=cnt([' i led ',' i took ',' i decided ',' i organized ',' i initiated ',' my team ',' we ',' responsibility ',' i managed ',' i handled ',' i drove ']);
+  let content=3; if(wc>=40)content+=2; if(wc>=80)content+=1; if(wc>=130)content+=1; content+=Math.min(2,structure); if(hasData)content+=1; if(hasExample)content+=1; content=clampScore(content);
+  let comm=5; comm-=Math.min(3,fillers); if(sentences.length>=2)comm+=2; if(sentences.length>=4)comm+=1; const avgLen=wc/Math.max(1,sentences.length); if(avgLen>=8&&avgLen<=26)comm+=1; if(wc<20)comm-=2; comm=clampScore(comm);
+  let conf=6; conf-=Math.min(3,hedges); if(wc<25)conf-=2; conf+=Math.min(2,assertive); if(wc>=60)conf+=1; conf=clampScore(conf);
+  let lead=4; lead+=Math.min(3,type==='GD'?leadGD:leadPI); if(wc>=50)lead+=1; lead+=Math.min(2,structure); lead=clampScore(lead);
+  const tips=[];
+  if(wc<40) tips.push('expand your answer — aim for 60–120 words');
+  if(fillers>=2) tips.push('cut filler words (um, like, basically)');
+  if(hedges>=2) tips.push('sound more decisive — drop "maybe / I think"');
+  if(!structure) tips.push('signpost with firstly / however / in conclusion');
+  if(!hasData && !hasExample) tips.push('back a claim with a number or example');
+  if(type==='GD' && leadGD===0) tips.push('acknowledge the group ("building on that…")');
+  if(type==='PI' && leadPI===0) tips.push('show ownership ("I led / I decided…")');
+  return {content:content, comm:comm, conf:conf, lead:lead, wc:wc, tips:tips};
+}
+function finishMock(){
+  stopMedia();
+  saveMockCurrent();
+  const m=mock;
+  const answered=m.answers.filter(a=>a.trim().length>0).length;
+  if(answered===0){ alert('Answer at least one question (speak or type) before finishing.'); return; }
+  const per=m.answers.map(a=>scoreAnswer(a,m.type));
+  const avg=k=>per.reduce((s,p)=>s+p[k],0)/per.length;
+  const s1=Math.round(avg('content')), s2=Math.round(avg('comm')), s3=Math.round(avg('conf')), s4=Math.round(avg('lead'));
+  const overall=((s1+s2+s3+s4)/4).toFixed(1);
+  const freq={}; per.forEach(p=>p.tips.forEach(t=>freq[t]=(freq[t]||0)+1));
+  const actions=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const R=loadR();
+  R.push({date:new Date().toLocaleDateString(), type:m.type, s1:s1,s2:s2,s3:s3,s4:s4, imp:actions.join('; ')});
+  saveR(R);
+  const leadLbl=m.type==='GD'?'Leadership / Listening':'Leadership / Initiative';
+  const review=m.answers.map((a,i)=>{
+    const p=per[i]; const it=m.questions[i];
+    const qLine=(it.q||'').split('\n')[0].replace(/^GD TOPIC: /,'');
+    return `<div class="sol"><div class="qn">Q${i+1}${it.kind&&KIND_LABEL[it.kind]?' · '+KIND_LABEL[it.kind]:''} · ${p.wc} words</div>
+      <div style="margin-bottom:6px;">${qLine}</div>
+      <div style="color:var(--muted);margin-bottom:6px;">Content ${p.content} · Comm ${p.comm} · Confidence ${p.conf} · ${m.type==='GD'?'Listening':'Leadership'} ${p.lead}</div>
+      <div style="color:var(--muted);margin-bottom:6px;">🎯 Expected outcome: ${KIND_OUTCOME[it.kind]||''}</div>
+      ${p.tips.length? '<div style="margin-bottom:8px;"><b>Fix:</b> '+p.tips.join('; ')+'.</div>' : '<div class="ok" style="margin-bottom:8px;">Strong delivery — nothing major to fix.</div>'}
+      <div class="insight" style="margin-bottom:0;"><b>💡 What a strong answer includes:</b> ${it.guide||''}</div></div>`;
+  }).join('');
+  const verdict=overall>=8?'Excellent — panel-ready.':overall>=6.5?'Good — a few tweaks from strong.':overall>=5?'Decent base — work the fixes below.':'Early days — focus on structure and length first.';
+  document.getElementById('gdpiBody').innerHTML=`
+    <div class="card center">
+      <div class="score-big">${overall}/10</div>
+      <div style="color:var(--muted);margin-top:4px;">${m.type} Mock · ${new Date().toLocaleDateString()} · Saved on this device ✔</div>
+      <p style="margin-top:10px;">${verdict}</p>
+    </div>
+    <div class="card"><h3>📊 Component Marks</h3>
+      <div class="statgrid">
+        <div class="stat"><div class="v ${s1>=7?'ok':'bad'}">${s1}/10</div><div class="l">Content &amp; Structure</div></div>
+        <div class="stat"><div class="v ${s2>=7?'ok':'bad'}">${s2}/10</div><div class="l">Communication</div></div>
+        <div class="stat"><div class="v ${s3>=7?'ok':'bad'}">${s3}/10</div><div class="l">Confidence &amp; Presence</div></div>
+        <div class="stat"><div class="v ${s4>=7?'ok':'bad'}">${s4}/10</div><div class="l">${leadLbl}</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>📝 Per-Answer Review</h3><div style="margin-top:12px;">${review}</div></div>
+    ${actions.length? `<div class="card"><h3>🎯 Top 3 Things To Improve</h3><ul class="instr">${actions.map(a=>'<li>'+a+'</li>').join('')}</ul></div>`:''}
+    <div class="card center" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn" onclick="startMock('${m.type}')">🔁 Retry ${m.type}</button>
+      <button class="btn ghost" onclick="renderGDPI()">🎤 GD &amp; PI Home</button>
+      <button class="btn ghost" onclick="location.hash='history'; applyHash();">📈 History</button>
+    </div>`;
+  mock=null;
+  window.scrollTo(0,0);
+}
+function renderGDPI(){
+  const d=prepDay(), tier=prepTier(d), i=(d-1)%GD_TOPICS.length;
+  const pi=buildPI();
+  const R=loadR();
+  let hist='<div class="card"><h3>📊 GD & PI Rating History</h3><p class="sub" style="margin-top:8px;">No mock rounds yet. Finish a GD or PI mock above and your marks appear here.</p></div>';
+  if(R.length){
+    const bars=R.slice(-10).map(e=>{
+      const avg=((e.s1+e.s2+e.s3+e.s4)/4).toFixed(1);
+      return `<div class="bar-row"><div class="lbl wide">${e.type} · ${e.date}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(10,avg*10)}%">${avg}</div></div></div>`;
+    }).join('');
+    let delta='';
+    [['GD'],['PI']].forEach(([t])=>{
+      const arr=R.filter(e=>e.type===t);
+      if(arr.length>=2){
+        const a=arr[arr.length-1], b=arr[arr.length-2];
+        const d=((a.s1+a.s2+a.s3+a.s4)-(b.s1+b.s2+b.s3+b.s4))/4;
+        delta+=`<p style="margin-top:6px;">${t}: ${d>0?'<span class="ok">▲ improved +'+d.toFixed(1)+'</span>':d<0?'<span class="bad">▼ down '+Math.abs(d).toFixed(1)+'</span>':'<span class="warn">— flat</span>'} vs your previous ${t} round.</p>`;
+      }
+    });
+    const focus=R.slice(-3).filter(e=>e.imp).map(e=>`<li><b>${e.type} (${e.date}):</b> ${e.imp}</li>`).join('');
+    const rows=R.map(e=>`<tr><td>${e.date}</td><td>${e.type}</td><td>${e.s1}</td><td>${e.s2}</td><td>${e.s3}</td><td>${e.s4}</td><td><b>${((e.s1+e.s2+e.s3+e.s4)/4).toFixed(1)}/10</b></td></tr>`).join('');
+    hist=`<div class="card"><h3>📊 GD & PI Rating History</h3>
+      <div style="margin-top:12px;">${bars}</div>${delta}
+      ${focus?'<h3 style="margin-top:16px;">🎯 Recent Improvement Focus</h3><ul class="instr">'+focus+'</ul>':''}
+      <div style="overflow-x:auto;"><table>
+        <tr><th>Date</th><th>Round</th><th>Content</th><th>Comm.</th><th>Confidence</th><th>Leadership</th><th>Overall</th></tr>${rows}
+      </table></div>
+      <button class="btn ghost" onclick="if(confirm('Erase GD/PI rating history on this device?')){saveR([]); renderGDPI();}">🗑 Reset Ratings</button></div>`;
+  }
+  document.getElementById('gdpiBody').innerHTML=`
+   <div class="card center">
+     <h3>🎤 AI Mock GD &amp; PI</h3>
+     <p class="sub" style="margin-top:6px;">It starts at basic MBA level and steps up a notch each day. You get 1–2 practice questions (with a one-line expected outcome) before the graded mock. The AI reads each question aloud, you answer by speaking, and at the end it marks all four components AND shows a model answer for every question. The PI round mixes concept, critical-thinking, problem-solving, estimation and situational questions. Everything runs on your device.</p>
+     <div class="insight" style="text-align:left;">Today: <b>Difficulty ${tier.name}</b> · Day ${d}. ${TIER_RIGOR[tier.name]}</div>
+     <div class="menu">
+       <button class="btn" onclick="warmup('PI')">🧑‍💼 Start PI Mock — ${pi.length} questions</button>
+       <button class="btn" onclick="warmup('GD')">🧑‍⚖️ Start GD Mock — 4 prompts</button>
+     </div>
+   </div>
+   <div class="card">
+     <h3>Today's set</h3>
+     <div class="gd-topic"><b>GD topic:</b> "${GD_TOPICS[i]}"</div>
+     <div class="gd-topic"><b>PI questions:</b><br>${pi.map((p,j)=>(j+1)+'. '+p.q+' <span style="color:var(--muted);">('+(KIND_LABEL[p.kind]||'')+')</span>').join('<br>')}</div>
+     <p class="sub" style="margin:8px 0 0;">Marked on: Content &amp; Structure · Communication · Confidence &amp; Presence · Leadership — each out of 10 — plus a model answer per question.</p>
+   </div>
+   ${hist}`;
+}
+
+/* ══════════════════════════════════════════════════════
+   BOOT
+   ══════════════════════════════════════════════════════ */
+document.querySelectorAll('.shell-nav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const app=b.dataset.app;
+    location.hash = app==='news' ? 'news' : app==='apt' ? 'aptitude' : 'history';
+    applyHash();
+  });
+});
+document.getElementById('loginName').addEventListener('keydown', e=>{ if(e.key==='Enter'){ document.getElementById('loginMobile').focus(); } });
+document.getElementById('loginMobile').addEventListener('keydown', e=>{ if(e.key==='Enter'){ doLogin(); } });
+window.addEventListener('hashchange', applyHash);
+
+(function boot(){
+  setTimeout(function(){
+    const sp=document.getElementById('splash');
+    sp.classList.add('fade');
+    setTimeout(function(){ sp.style.display='none'; }, 500);
+    if(getUser()){
+      document.getElementById('loginGate').classList.add('hidden');
+      startHub();
+    } else {
+      showLogin();
+    }
+  }, 1200);
+})();
+</script>
+</body>
+</html>
